@@ -39,7 +39,8 @@ export class AuthServices {
     const user = await this.userRepository.findByEmail(email);
 
     // same error for "no such user" and "wrong password"
-    const isValid = user ? await bcrypt.compare(password, user.passwordHash) : false;
+    // (Google-only accounts have passwordHash null — never a valid password)
+    const isValid = user?.passwordHash ? await bcrypt.compare(password, user.passwordHash) : false;
     if (!user || !isValid) {
       throw new AppError(401, "Invalid credentials!");
     }
@@ -99,7 +100,7 @@ export class AuthServices {
       throw new AppError(404, "User not found");
     }
 
-    if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
+    if (!user.passwordHash || !(await bcrypt.compare(currentPassword, user.passwordHash))) {
       throw new AppError(400, "Current password is incorrect");
     }
 

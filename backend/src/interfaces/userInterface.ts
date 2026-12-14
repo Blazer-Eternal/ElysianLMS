@@ -8,6 +8,8 @@ export interface InputUserInterface {
   passwordHash?: string | null;
   role?: RoleEnum;
   avatarUrl?: string | null;
+  headline?: string | null;
+  bio?: string | null;
   isBanned?: boolean;
   emailVerified?: boolean;
   googleSub?: string | null;
@@ -18,6 +20,8 @@ export interface UserInterface extends InputUserInterface {
   role: RoleEnum;
   passwordHash: string | null;
   avatarUrl: string | null;
+  headline: string | null;
+  bio: string | null;
   isBanned: boolean;
   emailVerified: boolean;
   googleSub: string | null;

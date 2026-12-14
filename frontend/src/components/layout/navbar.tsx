@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/features/auth/auth-provider";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { ButtonLink } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -55,6 +56,13 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2.5">
+          <Link
+            href="/search"
+            aria-label="Search courses, instructors and subjects"
+            className="flex size-9 items-center justify-center rounded-(--radius-control) border border-transparent text-ink-muted transition-colors hover:border-line hover:bg-surface-muted hover:text-ink"
+          >
+            <Icon name="search" size={17} />
+          </Link>
           <ThemeToggle className="hidden md:inline-flex" />
           {user ? (
             <ButtonLink href="/dashboard" size="sm" iconEnd="arrow-right">

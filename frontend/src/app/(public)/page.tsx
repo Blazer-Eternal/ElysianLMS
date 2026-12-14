@@ -1,14 +1,49 @@
+import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { StatsBand } from "@/features/landing/stats-band";
+import { FeaturedCourses } from "@/features/landing/featured-courses";
+import { CategoryIndex } from "@/features/landing/category-index";
+import { ProductTour } from "@/features/landing/product-tour";
+import { InstructorSection } from "@/features/landing/instructors";
+import { TestimonialSection } from "@/features/landing/testimonials";
+import { PricingSection } from "@/features/landing/pricing";
+import { FaqSection } from "@/features/landing/faq";
+
+export const metadata: Metadata = {
+  description:
+    "Elysian is a calm learning platform: structured courses, server-scored quizzes, measurable progress, verified reviews and certificates you can verify.",
+  openGraph: {
+    title: "Elysian · A calm place to learn things properly",
+    description:
+      "Structured courses, server-scored quizzes, measurable progress and verified reviews.",
+    type: "website",
+  },
+};
+
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Elysian",
+  description:
+    "A calm learning platform with structured courses, server-scored quizzes and measurable progress.",
+};
 
 /**
  * Landing page. Editorial composition: one strong headline, real product
- * fragments instead of illustrations, ruled sections instead of card
- * grids. No gradients, no decorative badges, no fade-on-scroll.
+ * fragments and real screenshots instead of illustrations, ruled sections
+ * instead of card grids. No gradients, no decorative badges, no
+ * fade-on-scroll. Data-backed sections (stats, catalog, instructors,
+ * reviews) render live and remove themselves if the API is unavailable.
  */
 export default function LandingPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
+      />
+
       {/* ------------------------------- Hero ------------------------------- */}
       <section className="border-b border-line">
         <div className="mx-auto grid w-full max-w-6xl gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1.08fr_1fr] lg:items-center lg:gap-20 lg:px-10 lg:py-24">
@@ -99,6 +134,9 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ------------------------ Live platform stats ----------------------- */}
+      <StatsBand />
+
       {/* --------------------------- Capability band -------------------------- */}
       <section className="border-b border-line bg-surface">
         <div className="mx-auto grid w-full max-w-6xl grid-cols-2 divide-line px-4 sm:px-6 md:grid-cols-4 md:divide-x lg:px-10">
@@ -117,6 +155,12 @@ export default function LandingPage() {
           ))}
         </div>
       </section>
+
+      {/* --------------------------- Featured courses ------------------------ */}
+      <FeaturedCourses />
+
+      {/* ------------------------------ Subjects ---------------------------- */}
+      <CategoryIndex />
 
       {/* ---------------------------- How it works ---------------------------- */}
       <section id="how-it-works" className="border-b border-line">
@@ -169,8 +213,11 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* --------------------------- Product tour ---------------------------- */}
+      <ProductTour />
+
       {/* ------------------------------ Two sides ----------------------------- */}
-      <section className="border-b border-line bg-surface">
+      <section className="border-b border-line">
         <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-10 lg:py-24">
           <div>
             <p className="label pb-4">For learners</p>
@@ -181,7 +228,7 @@ export default function LandingPage() {
               {[
                 ["Progress per course", "Completed lessons, percent done, and your resume point on one dashboard."],
                 ["Honest results", "Quiz scores, pass marks, and attempt history in plain numbers."],
-                ["Your workspace", "Enrollments, pending orders, and review reminders in one place."],
+                ["Your workspace", "Enrollments, pending orders, notes, bookmarks and certificates in one place."],
               ].map(([title, text]) => (
                 <li key={title} className="flex gap-4 border-t border-line py-4 first:border-t-0 first:pt-0">
                   <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-full bg-pine-soft text-pine">
@@ -221,6 +268,18 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* ----------------------------- Instructors --------------------------- */}
+      <InstructorSection />
+
+      {/* ---------------------------- Testimonials --------------------------- */}
+      <TestimonialSection />
+
+      {/* ------------------------------- Pricing ----------------------------- */}
+      <PricingSection />
+
+      {/* -------------------------------- FAQ -------------------------------- */}
+      <FaqSection />
 
       {/* -------------------------------- CTA -------------------------------- */}
       <section>

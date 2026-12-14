@@ -24,6 +24,8 @@ const updateCourseValidator = createCourseValidator
 
 const courseStatusValidator = z.object({
   status: z.enum(CourseStatusEnum),
+  // Optional reviewer feedback — echoed to the owner when a course is rejected
+  note: z.string().trim().max(2000).optional(),
 });
 
 export { createCourseValidator, updateCourseValidator, courseStatusValidator };

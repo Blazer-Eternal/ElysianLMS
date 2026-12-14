@@ -16,6 +16,10 @@ import QuizOptions from "./quizOptionModel";
 import QuizAttempts from "./quizAttemptModel";
 import AttemptAnswers from "./attemptAnswerModel";
 import EmailOtps from "./emailOtpModel";
+import Bookmarks from "./bookmarkModel";
+import LessonNotes from "./noteModel";
+import Notifications from "./notificationModel";
+import Certificates from "./certificateModel";
 
 // users 1 — * sessions
 Users.hasMany(Sessions, { foreignKey: "userId", onDelete: "CASCADE" });
@@ -102,3 +106,25 @@ QuizQuestions.hasMany(AttemptAnswers, { foreignKey: "questionId", as: "answers",
 AttemptAnswers.belongsTo(QuizQuestions, { foreignKey: "questionId", as: "question" });
 QuizOptions.hasMany(AttemptAnswers, { foreignKey: "optionId", as: "answers" });
 AttemptAnswers.belongsTo(QuizOptions, { foreignKey: "optionId", as: "option" });
+
+// users 1 — * bookmarks / lessons 1 — * bookmarks
+Users.hasMany(Bookmarks, { foreignKey: "userId", as: "bookmarks", onDelete: "CASCADE" });
+Bookmarks.belongsTo(Users, { foreignKey: "userId", as: "user" });
+Lessons.hasMany(Bookmarks, { foreignKey: "lessonId", as: "bookmarks", onDelete: "CASCADE" });
+Bookmarks.belongsTo(Lessons, { foreignKey: "lessonId", as: "lesson" });
+
+// users 1 — * lesson_notes / lessons 1 — * lesson_notes
+Users.hasMany(LessonNotes, { foreignKey: "userId", as: "lessonNotes", onDelete: "CASCADE" });
+LessonNotes.belongsTo(Users, { foreignKey: "userId", as: "user" });
+Lessons.hasMany(LessonNotes, { foreignKey: "lessonId", as: "notes", onDelete: "CASCADE" });
+LessonNotes.belongsTo(Lessons, { foreignKey: "lessonId", as: "lesson" });
+
+// users 1 — * notifications (one row per recipient)
+Users.hasMany(Notifications, { foreignKey: "userId", as: "notifications", onDelete: "CASCADE" });
+Notifications.belongsTo(Users, { foreignKey: "userId", as: "user" });
+
+// users 1 — * certificates / courses 1 — * certificates
+Users.hasMany(Certificates, { foreignKey: "userId", as: "certificates", onDelete: "CASCADE" });
+Certificates.belongsTo(Users, { foreignKey: "userId", as: "user" });
+Courses.hasMany(Certificates, { foreignKey: "courseId", as: "certificates", onDelete: "CASCADE" });
+Certificates.belongsTo(Courses, { foreignKey: "courseId", as: "course" });

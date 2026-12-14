@@ -40,6 +40,14 @@ const Users = sequelize.define<UserModelInterface>(
       type: Sequelize.TEXT,
       allowNull: true,
     },
+    headline: {
+      type: Sequelize.STRING(120),
+      allowNull: true,
+    },
+    bio: {
+      type: Sequelize.TEXT,
+      allowNull: true,
+    },
     isBanned: {
       type: Sequelize.BOOLEAN,
       allowNull: false,

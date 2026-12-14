@@ -17,6 +17,16 @@ export class UserRepository {
     return Models.Users.findOne({ where: { email: email.trim().toLowerCase() } });
   }
 
+  // Active (non-banned) user ids for notification fan-out; role narrows the
+  // audience to students or teachers.
+  public async findActiveIdsByRole(role?: RoleEnum): Promise<number[]> {
+    const rows = await Models.Users.findAll({
+      attributes: ["id"],
+      where: { isBanned: false, ...(role ? { role } : {}) },
+    });
+    return rows.map((row) => row.id);
+  }
+
   public async create(data: InputUserInterface): Promise<UserInterface> {
     return Models.Users.create(data);
   }

@@ -7,6 +7,7 @@ import { useAuth } from "@/features/auth/auth-provider";
 import { NAV_SECTIONS } from "@/constants/nav";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { UserMenu } from "@/components/layout/user-menu";
+import { NotificationBell } from "@/features/notifications/notification-bell";
 import { Icon } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
@@ -115,6 +116,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="flex flex-col gap-3 border-t border-line px-4 py-4">
+          <NotificationBell variant="row" />
           <ThemeToggle />
           <UserMenu />
         </div>
@@ -124,6 +126,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-paper px-4 py-3 lg:hidden">
         <Wordmark href="/dashboard" />
         <div className="flex items-center gap-2">
+          <NotificationBell />
           <button
             type="button"
             onClick={() => setOpen(true)}

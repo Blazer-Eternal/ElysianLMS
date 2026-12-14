@@ -16,3 +16,8 @@ export * from "./quizQuestionInterface";
 export * from "./quizOptionInterface";
 export * from "./quizAttemptInterface";
 export * from "./attemptAnswerInterface";
+export * from "./emailOtpInterface";
+export * from "./bookmarkInterface";
+export * from "./noteInterface";
+export * from "./notificationInterface";
+export * from "./certificateInterface";

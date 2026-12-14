@@ -26,6 +26,8 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: "Dashboard", href: "/dashboard", icon: "chart" },
       { label: "My learning", href: "/my-learning", icon: "cap" },
+      { label: "Certificates", href: "/certificates", icon: "trophy" },
+      { label: "Search", href: "/search", icon: "search" },
       { label: "Orders", href: "/orders", icon: "bag" },
     ],
   },
@@ -46,6 +48,7 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     label: "Account",
     items: [
+      { label: "Notifications", href: "/notifications", icon: "bell" },
       { label: "Profile", href: "/profile", icon: "user" },
       { label: "Settings", href: "/settings", icon: "sliders" },
     ],

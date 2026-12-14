@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 import { youtubeEmbedUrl } from "@/features/learn/queries";
+import { BookmarkButton, NotesButton } from "@/features/learn/lesson-tools";
 import type { LessonPayload } from "@/types/progress";
 import type { FlatLesson } from "@/features/learn/queries";
 
@@ -59,6 +60,12 @@ export function LessonView({
           {completed ? "completed" : "in progress"}
         </span>
       </header>
+
+      {/* Lesson tools: private bookmark + notes */}
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <BookmarkButton lessonId={lesson.id} />
+        <NotesButton lessonId={lesson.id} />
+      </div>
 
       {/* Media */}
       <div className="mt-7">

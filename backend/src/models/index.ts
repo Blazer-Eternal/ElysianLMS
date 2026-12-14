@@ -16,6 +16,10 @@ import QuizOptions from "./quizOptionModel";
 import QuizAttempts from "./quizAttemptModel";
 import AttemptAnswers from "./attemptAnswerModel";
 import EmailOtps from "./emailOtpModel";
+import Bookmarks from "./bookmarkModel";
+import LessonNotes from "./noteModel";
+import Notifications from "./notificationModel";
+import Certificates from "./certificateModel";
 import "./associations";
 
 const Models = {
@@ -37,6 +41,10 @@ const Models = {
   QuizAttempts,
   AttemptAnswers,
   EmailOtps,
+  Bookmarks,
+  LessonNotes,
+  Notifications,
+  Certificates,
 };
 
 export default Models;

@@ -10,3 +10,8 @@ export * from "./enrollmentValidator";
 export * from "./reviewValidator";
 export * from "./quizValidator";
 export * from "./progressValidator";
+export * from "./bookmarkValidator";
+export * from "./noteValidator";
+export * from "./notificationValidator";
+export * from "./certificateValidator";
+export * from "./searchValidator";

@@ -7,6 +7,18 @@ const COLUMNS = [
       { href: "/courses", label: "Course catalog" },
       { href: "/about", label: "About Elysian" },
       { href: "/#how-it-works", label: "How it works" },
+      { href: "/#product-tour", label: "Inside the product" },
+      { href: "/#pricing", label: "Pricing" },
+      { href: "/#faq", label: "FAQ" },
+    ],
+  },
+  {
+    label: "Learning",
+    links: [
+      { href: "/#featured", label: "Featured courses" },
+      { href: "/#subjects", label: "Subjects" },
+      { href: "/#instructors", label: "Instructors" },
+      { href: "/#testimonials", label: "Student reviews" },
     ],
   },
   {
@@ -22,7 +34,7 @@ const COLUMNS = [
 export function Footer() {
   return (
     <footer className="border-t border-line bg-surface">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr] lg:px-10">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-10">
         <div className="max-w-sm">
           <span className="font-display text-xl font-semibold tracking-tight text-ink">
             Elysian
