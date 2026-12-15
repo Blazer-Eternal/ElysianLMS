@@ -3,6 +3,7 @@ import { CourseRepository, QuizRepository, SectionRepository } from "../reposito
 import { JwtPayload } from "../interfaces";
 import { AppError } from "../utils";
 import { assertEnrolled } from "./accessControl";
+import { CertificateServices } from "./certificateServices";
 
 export class ProgressServices {
   private progressRepository = new ProgressRepository();
@@ -11,6 +12,7 @@ export class ProgressServices {
   private courseRepository = new CourseRepository();
   private quizRepository = new QuizRepository();
   private quizAttemptRepository = new QuizAttemptRepository();
+  private certificateServices = new CertificateServices();
 
   private async resolveCourseOfLesson(lessonId: number) {
     const lesson = await this.lessonRepository.findById(lessonId);
@@ -35,6 +37,11 @@ export class ProgressServices {
     if (existing) return { alreadyCompleted: true, completedAt: existing.completedAt };
 
     const progress = await this.progressRepository.create({ userId: user.userId, lessonId: lesson.id });
+
+    // If this was the last unfinished lesson, a certificate is issued
+    // automatically (best-effort: it never fails the progress save).
+    await this.certificateServices.issueIfEligible(user.userId, course.id);
+
     return { alreadyCompleted: false, completedAt: progress.completedAt };
   }
 

@@ -1,3 +1,4 @@
+import { RoleEnum } from "../enums/roleEnum";
 import { InputUserInterface, UserInterface } from "../interfaces";
 import Models from "../models";
 

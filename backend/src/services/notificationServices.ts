@@ -71,6 +71,20 @@ export class NotificationServices {
     return this.notificationRepository.markAllRead(userId);
   }
 
+  // One row for one user — used by flows (payment confirmed, course
+  // published, certificate earned) that must never fail their main action.
+  public async notifyUser(
+    userId: number,
+    type: NotificationTypeEnum,
+    title: string,
+    body?: string | null,
+    link?: string | null
+  ): Promise<void> {
+    await this.notificationRepository.createMany([
+      { userId, type, title, body: body ?? null, link: link ?? null },
+    ]);
+  }
+
   // Admin: fan a message out to every targeted, non-banned user. Broadcasts
   // are materialized per user at creation time so read-state stays per-user.
   public async createBroadcast(data: NotificationAudienceInput): Promise<{ created: number }> {

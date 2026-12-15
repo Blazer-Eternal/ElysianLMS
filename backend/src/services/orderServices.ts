@@ -1,10 +1,12 @@
 import { Database } from "../config";
 import { CourseStatusEnum } from "../enums/courseStatusEnum";
+import { NotificationTypeEnum } from "../enums/notificationTypeEnum";
 import { OrderStatusEnum } from "../enums/orderStatusEnum";
 import { PaymentGatewayEnum } from "../enums/paymentGatewayEnum";
 import { JwtPayload, OrderInterface } from "../interfaces";
 import { CourseRepository, EnrollmentRepository, OrderRepository } from "../repositories";
 import { AppError } from "../utils";
+import { NotificationServices } from "./notificationServices";
 
 // Paid-course purchase flow:
 //   1. POST /orders           -> pending order (amount snapshotted from course price)
@@ -17,6 +19,7 @@ export class OrderServices {
   private orderRepository = new OrderRepository();
   private courseRepository = new CourseRepository();
   private enrollmentRepository = new EnrollmentRepository();
+  private notificationServices = new NotificationServices();
 
   public async getMyOrders(user: JwtPayload): Promise<OrderInterface[]> {
     return this.orderRepository.findAllByUser(user.userId);
@@ -75,7 +78,7 @@ export class OrderServices {
     id: number,
     result: { transactionId?: string; gatewayResponse?: Record<string, unknown> }
   ): Promise<{ order: OrderInterface; enrollmentId: number }> {
-    return Database.sequelize.transaction(async (t) => {
+    const confirmed = await Database.sequelize.transaction(async (t) => {
       const order = await this.orderRepository.findById(id);
       if (!order) throw new AppError(404, "Order not found");
       if (order.status !== OrderStatusEnum.pending) {
@@ -102,6 +105,24 @@ export class OrderServices {
 
       return { order: (await this.orderRepository.findById(order.id))!, enrollmentId: enrollment.id };
     });
+
+    // Buyer notification AFTER the commit: the payment decision must never
+    // depend on the notification landing, and a failed notify must not
+    // roll back a confirmed payment.
+    try {
+      const course = await this.courseRepository.findById(confirmed.order.courseId);
+      await this.notificationServices.notifyUser(
+        confirmed.order.userId,
+        NotificationTypeEnum.order,
+        "Payment confirmed",
+        course ? `You now have access to “${course.title}”.` : "Your payment was confirmed.",
+        `/learn/${confirmed.order.courseId}`
+      );
+    } catch {
+      // best-effort only
+    }
+
+    return confirmed;
   }
 
   // Admin: pending -> failed (e.g. gateway reported a declined payment)
