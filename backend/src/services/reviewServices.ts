@@ -1,9 +1,11 @@
 import { CourseStatusEnum } from "../enums/courseStatusEnum";
+import { NotificationTypeEnum } from "../enums/notificationTypeEnum";
 import { RoleEnum } from "../enums/roleEnum";
 import { InputReviewInterface, JwtPayload, ReviewInterface } from "../interfaces";
 import { CourseRepository, ReviewRepository } from "../repositories";
 import { AppError } from "../utils";
 import { assertEnrolled } from "./accessControl";
+import { NotificationServices } from "./notificationServices";
 
 // The author of the review or any admin
 const canModerate = (user: JwtPayload, review: { userId: number }): boolean =>
@@ -12,6 +14,7 @@ const canModerate = (user: JwtPayload, review: { userId: number }): boolean =>
 export class ReviewServices {
   private reviewRepository = new ReviewRepository();
   private courseRepository = new CourseRepository();
+  private notificationServices = new NotificationServices();
 
   // Public: reviews of a published course plus the aggregate summary
   public async getCourseReviews(courseId: number): Promise<{
@@ -56,7 +59,22 @@ export class ReviewServices {
       rating: data.rating,
       comment: data.comment ?? null,
     };
-    return this.reviewRepository.create(input);
+    const review = await this.reviewRepository.create(input);
+
+    // Tell the instructor — reviews are the main feedback loop they have.
+    try {
+      await this.notificationServices.notifyUser(
+        course.teacherId,
+        NotificationTypeEnum.review,
+        `New ${data.rating}-star review on “${course.title}”`,
+        data.comment ? data.comment.slice(0, 200) : "A student rated your course.",
+        `/teaching/${course.id}`
+      );
+    } catch {
+      // best-effort: the review is already stored
+    }
+
+    return review;
   }
 
   // Author or admin

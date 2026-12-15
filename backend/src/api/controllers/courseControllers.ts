@@ -57,7 +57,7 @@ export class CourseController {
     const id = parseId(req.params.id);
     if (!id) return res.status(400).json({ success: false, message: "Invalid course id" });
 
-    const result = await courseServices.updateStatus(req.user, id, req.body.status);
+    const result = await courseServices.updateStatus(req.user, id, req.body.status, req.body.note);
     return res.status(200).json({
       success: true,
       message: `Course status updated to '${result.status}'`,

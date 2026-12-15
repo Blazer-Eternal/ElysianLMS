@@ -1,14 +1,17 @@
 import { CourseStatusEnum } from "../enums/courseStatusEnum";
+import { NotificationTypeEnum } from "../enums/notificationTypeEnum";
 import { RoleEnum } from "../enums/roleEnum";
 import { CourseInterface, InputCourseInterface, JwtPayload } from "../interfaces";
 import { CourseRepository, LessonRepository, SectionRepository } from "../repositories";
 import { AppError, slugify } from "../utils";
 import { assertCanManageCourse, canManageCourse } from "./accessControl";
+import { NotificationServices } from "./notificationServices";
 
 export class CourseServices {
   private courseRepository = new CourseRepository();
   private sectionRepository = new SectionRepository();
   private lessonRepository = new LessonRepository();
+  private notificationServices = new NotificationServices();
 
   private async getOrFail(id: number): Promise<CourseInterface> {
     const course = await this.courseRepository.findById(id);
@@ -80,7 +83,12 @@ export class CourseServices {
   //  - teacher/staff: submit for review (draft/rejected -> pending) or archive
   //  - admin: any status
   // Submitting also gates on content: an empty course cannot go to review.
-  public async updateStatus(user: JwtPayload, id: number, status: CourseStatusEnum) {
+  public async updateStatus(
+    user: JwtPayload,
+    id: number,
+    status: CourseStatusEnum,
+    note?: string
+  ) {
     const course = await this.getOrFail(id);
 
     if (user.role !== RoleEnum.admin) {
@@ -103,6 +111,25 @@ export class CourseServices {
     }
 
     await this.courseRepository.update(id, { status });
+
+    // Review outcomes are the one status change an instructor must hear
+    // about immediately; other transitions are visible in the workspace.
+    if (status === CourseStatusEnum.published || status === CourseStatusEnum.rejected) {
+      try {
+        await this.notificationServices.notifyUser(
+          course.teacherId,
+          NotificationTypeEnum.course,
+          status === CourseStatusEnum.published ? "Your course is live" : "Your course needs changes",
+          status === CourseStatusEnum.published
+            ? `“${course.title}” is published and open for enrollment.`
+            : `“${course.title}” was returned for changes.${note ? ` Reviewer note: ${note}` : ""}`,
+          `/teaching/${course.id}`
+        );
+      } catch {
+        // best-effort: the status change itself already committed
+      }
+    }
+
     return { id: course.id, status };
   }
 
