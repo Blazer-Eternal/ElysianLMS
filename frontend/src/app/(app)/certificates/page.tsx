@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useMyCertificates } from "@/features/certificates/queries";
 import { PageHeader } from "@/components/layout/page";
 import { Button, ButtonLink } from "@/components/ui/button";
