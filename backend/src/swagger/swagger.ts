@@ -97,6 +97,12 @@ const swaggerSpec = {
     { name: "Progress", description: "Lesson completion tracking" },
     { name: "Quizzes", description: "Quiz authoring and taking" },
     { name: "Dashboard", description: "Role-scoped aggregate dashboards" },
+    { name: "Public", description: "Anonymous marketing data for the landing page" },
+    { name: "Search", description: "Global search across courses, instructors and categories" },
+    { name: "Bookmarks", description: "Saved lessons per student" },
+    { name: "Notes", description: "Private lesson notes" },
+    { name: "Notifications", description: "Per-user inbox and admin broadcasts" },
+    { name: "Certificates", description: "Certificates of completion and public verification" },
   ],
   components: {
     securitySchemes: { bearerAuth },
@@ -435,7 +441,10 @@ const swaggerSpec = {
       CourseStatusRequest: {
         type: "object",
         required: ["status"],
-        properties: { status: { $ref: "#/components/schemas/CourseStatus" } },
+        properties: {
+          status: { $ref: "#/components/schemas/CourseStatus" },
+          note: { type: "string", maxLength: 2000, description: "Optional reviewer feedback — echoed to the owner on rejection" },
+        },
       },
       AssignStaffRequest: {
         type: "object",
@@ -623,6 +632,183 @@ const swaggerSpec = {
               },
             },
           },
+        },
+      },
+
+      // ---- marketing / learning-workflow bodies -----------------------------
+      UpdateProfileRequest: {
+        type: "object",
+        minProperties: 1,
+        properties: {
+          name: { type: "string", minLength: 2, maxLength: 80 },
+          headline: { type: "string", maxLength: 120, nullable: true },
+          bio: { type: "string", maxLength: 2000, nullable: true },
+          avatarUrl: { type: "string", format: "uri", nullable: true },
+        },
+      },
+      BookmarkRequest: {
+        type: "object",
+        required: ["lessonId"],
+        properties: { lessonId: { type: "integer" } },
+      },
+      NoteContentRequest: {
+        type: "object",
+        required: ["content"],
+        properties: { content: { type: "string", minLength: 1, maxLength: 5000 } },
+      },
+      CreateNotificationRequest: {
+        type: "object",
+        required: ["title"],
+        properties: {
+          title: { type: "string", minLength: 1, maxLength: 200 },
+          body: { type: "string", maxLength: 2000, nullable: true },
+          link: { type: "string", maxLength: 500, nullable: true, example: "/courses/react-from-scratch" },
+          audience: { type: "string", enum: ["all", "students", "teachers"], default: "all" },
+        },
+      },
+      CreateCertificateRequest: {
+        type: "object",
+        required: ["courseId"],
+        properties: { courseId: { type: "integer" } },
+      },
+
+      // ---- marketing / learning-workflow entities ---------------------------
+      PlatformStats: {
+        type: "object",
+        properties: {
+          students: { type: "integer", example: 1284 },
+          instructors: { type: "integer", example: 46 },
+          courses: { type: "integer", example: 210 },
+          lessons: { type: "integer", example: 3120 },
+          enrollments: { type: "integer", example: 8940 },
+          completions: { type: "integer", example: 3105 },
+          reviews: { type: "integer", example: 1760 },
+          categories: { type: "integer", example: 12 },
+        },
+      },
+      PublicInstructor: {
+        type: "object",
+        properties: {
+          id: { type: "integer" },
+          name: { type: "string", example: "Sarah Johnson" },
+          avatarUrl: { type: "string", nullable: true },
+          headline: { type: "string", nullable: true, example: "Senior Frontend Engineer" },
+          bio: { type: "string", nullable: true },
+          courses: { type: "integer", example: 6 },
+          students: { type: "integer", example: 840 },
+          rating: { type: "number", example: 4.7, description: "0 when unrated" },
+        },
+      },
+      Testimonial: {
+        type: "object",
+        properties: {
+          id: { type: "integer" },
+          rating: { type: "integer", minimum: 1, maximum: 5 },
+          comment: { type: "string" },
+          createdAt: { type: "string", format: "date-time" },
+          studentName: { type: "string" },
+          courseTitle: { type: "string" },
+          courseId: { type: "integer" },
+        },
+      },
+      SearchResults: {
+        type: "object",
+        properties: {
+          courses: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                id: { type: "integer" },
+                title: { type: "string" },
+                price: { type: "number" },
+                thumbnailUrl: { type: "string", nullable: true },
+                teacherName: { type: "string" },
+                categoryName: { type: "string", nullable: true },
+              },
+            },
+          },
+          instructors: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: { id: { type: "integer" }, name: { type: "string" }, courseCount: { type: "integer" } },
+            },
+          },
+          categories: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: { id: { type: "integer" }, name: { type: "string" }, slug: { type: "string" } },
+            },
+          },
+        },
+      },
+      Bookmark: {
+        type: "object",
+        properties: {
+          id: { type: "integer" },
+          lessonId: { type: "integer" },
+          lessonTitle: { type: "string" },
+          sectionId: { type: "integer" },
+          sectionTitle: { type: "string" },
+          courseId: { type: "integer" },
+          courseTitle: { type: "string" },
+          createdAt: { type: "string", format: "date-time" },
+        },
+      },
+      LessonNote: {
+        type: "object",
+        properties: {
+          id: { type: "integer" },
+          content: { type: "string" },
+          createdAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" },
+        },
+      },
+      Notification: {
+        type: "object",
+        properties: {
+          id: { type: "integer" },
+          type: {
+            type: "string",
+            enum: ["enrollment", "order", "course", "review", "certificate", "announcement"],
+          },
+          title: { type: "string" },
+          body: { type: "string", nullable: true },
+          link: { type: "string", nullable: true },
+          readAt: { type: "string", format: "date-time", nullable: true },
+          isRead: { type: "boolean" },
+          createdAt: { type: "string", format: "date-time" },
+        },
+      },
+      NotificationPage: {
+        type: "object",
+        properties: {
+          notifications: { type: "array", items: { $ref: "#/components/schemas/Notification" } },
+          unreadCount: { type: "integer", example: 3 },
+          pagination: { $ref: "#/components/schemas/Pagination" },
+        },
+      },
+      Certificate: {
+        type: "object",
+        properties: {
+          id: { type: "integer" },
+          code: { type: "string", example: "ELY-7K3M-QP2X-B9DT" },
+          courseId: { type: "integer" },
+          courseTitle: { type: "string" },
+          issuedAt: { type: "string", format: "date-time" },
+        },
+      },
+      CertificateVerification: {
+        type: "object",
+        properties: {
+          code: { type: "string", example: "ELY-7K3M-QP2X-B9DT" },
+          issuedAt: { type: "string", format: "date-time" },
+          studentName: { type: "string" },
+          courseTitle: { type: "string" },
+          courseId: { type: "integer" },
+          instructorName: { type: "string" },
         },
       },
     },
@@ -1714,6 +1900,263 @@ const swaggerSpec = {
           200: ok("Dashboard", { type: "object", additionalProperties: true }),
           401: { $ref: "#/components/responses/Unauthorized" },
           403: { $ref: "#/components/responses/Forbidden" },
+        },
+      },
+    },
+
+    // ---------------- Self profile ----------------
+    "/api/user/me": {
+      get: {
+        tags: ["Users"],
+        summary: "Get my profile",
+        description: "Any signed-in user. Never exposes `passwordHash` or `googleSub`.",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: ok("Profile", { $ref: "#/components/schemas/User" }),
+          401: { $ref: "#/components/responses/Unauthorized" },
+          404: { $ref: "#/components/responses/NotFound" },
+        },
+      },
+      patch: {
+        tags: ["Users"],
+        summary: "Update my profile",
+        description: "Self-service edit of name, headline, bio and avatar. Role and email have their own paths.",
+        security: [{ bearerAuth: [] }],
+        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/UpdateProfileRequest" } } } },
+        responses: {
+          200: ok("Profile updated", { $ref: "#/components/schemas/User" }),
+          400: validationErrorResponse(),
+          401: { $ref: "#/components/responses/Unauthorized" },
+        },
+      },
+    },
+
+    // ---------------- Public marketing ----------------
+    "/api/public/stats": {
+      get: {
+        tags: ["Public"],
+        summary: "Platform statistics for the landing page",
+        security: [],
+        responses: { 200: ok("Stats", { $ref: "#/components/schemas/PlatformStats" }) },
+      },
+    },
+    "/api/public/instructors": {
+      get: {
+        tags: ["Public"],
+        summary: "Top instructors by enrollment (max 6)",
+        security: [],
+        responses: { 200: ok("Instructors", { type: "array", items: { $ref: "#/components/schemas/PublicInstructor" } }) },
+      },
+    },
+    "/api/public/testimonials": {
+      get: {
+        tags: ["Public"],
+        summary: "Recent high-rating reviews (max 6)",
+        security: [],
+        responses: { 200: ok("Testimonials", { type: "array", items: { $ref: "#/components/schemas/Testimonial" } }) },
+      },
+    },
+
+    // ---------------- Search ----------------
+    "/api/search": {
+      get: {
+        tags: ["Search"],
+        summary: "Global search: courses, instructors, categories",
+        description: "Anonymous. An absent or empty `q` returns three empty arrays (the UI's 'start typing' state), not a 400.",
+        security: [],
+        parameters: [
+          { name: "q", in: "query", description: "Search text", schema: { type: "string", maxLength: 80 } },
+          { name: "limit", in: "query", description: "Max results per facet", schema: { type: "integer", default: 8, maximum: 20 } },
+        ],
+        responses: { 200: ok("Search results", { $ref: "#/components/schemas/SearchResults" }) },
+      },
+    },
+
+    // ---------------- Bookmarks ----------------
+    "/api/bookmark": {
+      get: {
+        tags: ["Bookmarks"],
+        summary: "My bookmarked lessons",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: ok("Bookmarks", { type: "array", items: { $ref: "#/components/schemas/Bookmark" } }),
+          401: { $ref: "#/components/responses/Unauthorized" },
+        },
+      },
+      post: {
+        tags: ["Bookmarks"],
+        summary: "Bookmark a lesson",
+        description: "Idempotent: bookmarking twice returns 200 with `created: false`.",
+        security: [{ bearerAuth: [] }],
+        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/BookmarkRequest" } } } },
+        responses: {
+          201: ok("Bookmarked", { type: "object", properties: { id: { type: "integer" }, lessonId: { type: "integer" }, created: { type: "boolean", example: true } } }),
+          200: ok("Already bookmarked", { type: "object", properties: { id: { type: "integer" }, lessonId: { type: "integer" }, created: { type: "boolean", example: false } } }),
+          401: { $ref: "#/components/responses/Unauthorized" },
+          404: { $ref: "#/components/responses/NotFound" },
+        },
+      },
+    },
+    "/api/bookmark/{lessonId}": {
+      delete: {
+        tags: ["Bookmarks"],
+        summary: "Remove a bookmark",
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam("lessonId", "Lesson id")],
+        responses: {
+          200: ok("Bookmark removed"),
+          401: { $ref: "#/components/responses/Unauthorized" },
+          404: errorResponse("Never bookmarked"),
+        },
+      },
+    },
+
+    // ---------------- Notes ----------------
+    "/api/lesson/{lessonId}/notes": {
+      get: {
+        tags: ["Notes"],
+        summary: "My notes on a lesson",
+        description: "Same read gate as viewing the lesson (enrolled / preview / staff).",
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam("lessonId", "Lesson id")],
+        responses: {
+          200: ok("Notes", { type: "array", items: { $ref: "#/components/schemas/LessonNote" } }),
+          401: { $ref: "#/components/responses/Unauthorized" },
+          404: { $ref: "#/components/responses/NotFound" },
+        },
+      },
+      post: {
+        tags: ["Notes"],
+        summary: "Add a note to a lesson",
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam("lessonId", "Lesson id")],
+        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/NoteContentRequest" } } } },
+        responses: {
+          201: ok("Note created", { $ref: "#/components/schemas/LessonNote" }),
+          400: validationErrorResponse(),
+          401: { $ref: "#/components/responses/Unauthorized" },
+          403: errorResponse("Not enrolled and not a preview lesson"),
+        },
+      },
+    },
+    "/api/note/{id}": {
+      patch: {
+        tags: ["Notes"],
+        summary: "Edit my note",
+        description: "Owner only — someone else's note is a 404, not a 403.",
+        security: [{ bearerAuth: [] }],
+        parameters: [{ $ref: "#/components/parameters/IdPath" }],
+        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/NoteContentRequest" } } } },
+        responses: {
+          200: ok("Note updated", { $ref: "#/components/schemas/LessonNote" }),
+          401: { $ref: "#/components/responses/Unauthorized" },
+          404: { $ref: "#/components/responses/NotFound" },
+        },
+      },
+      delete: {
+        tags: ["Notes"],
+        summary: "Delete my note",
+        security: [{ bearerAuth: [] }],
+        parameters: [{ $ref: "#/components/parameters/IdPath" }],
+        responses: {
+          200: ok("Note deleted"),
+          401: { $ref: "#/components/responses/Unauthorized" },
+          404: { $ref: "#/components/responses/NotFound" },
+        },
+      },
+    },
+
+    // ---------------- Notifications ----------------
+    "/api/notification": {
+      get: {
+        tags: ["Notifications"],
+        summary: "My notification inbox",
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: "page", in: "query", schema: { type: "integer", default: 1 } },
+          { name: "limit", in: "query", schema: { type: "integer", default: 20, maximum: 100 } },
+          { name: "unreadOnly", in: "query", schema: { type: "string", enum: ["true", "false"] } },
+        ],
+        responses: {
+          200: ok("Notifications", { $ref: "#/components/schemas/NotificationPage" }),
+          401: { $ref: "#/components/responses/Unauthorized" },
+        },
+      },
+      post: {
+        tags: ["Notifications"],
+        summary: "Broadcast a notification (admin)",
+        description: "Materializes one row per targeted, non-banned user so read-state stays per-user.",
+        security: [{ bearerAuth: [] }],
+        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/CreateNotificationRequest" } } } },
+        responses: {
+          201: ok("Broadcast sent", { type: "object", properties: { created: { type: "integer", example: 1284 } } }),
+          401: { $ref: "#/components/responses/Unauthorized" },
+          403: { $ref: "#/components/responses/Forbidden" },
+        },
+      },
+    },
+    "/api/notification/read-all": {
+      post: {
+        tags: ["Notifications"],
+        summary: "Mark every notification read",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: ok("All marked read"),
+          401: { $ref: "#/components/responses/Unauthorized" },
+        },
+      },
+    },
+    "/api/notification/{id}/read": {
+      post: {
+        tags: ["Notifications"],
+        summary: "Mark one notification read",
+        description: "Idempotent — an already-read notification stays a 200.",
+        security: [{ bearerAuth: [] }],
+        parameters: [{ $ref: "#/components/parameters/IdPath" }],
+        responses: {
+          200: ok("Marked read", { type: "object", properties: { id: { type: "integer" }, readAt: { type: "string", format: "date-time" } } }),
+          401: { $ref: "#/components/responses/Unauthorized" },
+          404: { $ref: "#/components/responses/NotFound" },
+        },
+      },
+    },
+
+    // ---------------- Certificates ----------------
+    "/api/certificate/mine": {
+      get: {
+        tags: ["Certificates"],
+        summary: "Certificates I have earned",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: ok("Certificates", { type: "array", items: { $ref: "#/components/schemas/Certificate" } }),
+          401: { $ref: "#/components/responses/Unauthorized" },
+        },
+      },
+    },
+    "/api/certificate": {
+      post: {
+        tags: ["Certificates"],
+        summary: "Claim a certificate for a finished course",
+        description: "Requires enrollment and every lesson completed. Idempotent — a second claim returns the original code.",
+        security: [{ bearerAuth: [] }],
+        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/CreateCertificateRequest" } } } },
+        responses: {
+          201: ok("Certificate issued", { $ref: "#/components/schemas/Certificate" }),
+          400: errorResponse("Not eligible yet (not enrolled / lessons unfinished)"),
+          401: { $ref: "#/components/responses/Unauthorized" },
+        },
+      },
+    },
+    "/api/certificate/verify/{code}": {
+      get: {
+        tags: ["Certificates"],
+        summary: "Verify a certificate code (public)",
+        description: "Anonymous. Exposes name, course and date only — never an email address.",
+        security: [],
+        parameters: [{ name: "code", in: "path", required: true, description: "Certificate code, e.g. ELY-7K3M-QP2X-B9DT", schema: { type: "string" } }],
+        responses: {
+          200: ok("Certificate", { $ref: "#/components/schemas/CertificateVerification" }),
+          404: errorResponse("No certificate with that code"),
         },
       },
     },

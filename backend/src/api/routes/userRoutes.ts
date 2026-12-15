@@ -2,9 +2,24 @@ import { Router } from "express";
 import { UserController } from "../controllers/userControllers";
 import { exceptionHandler, Guard, Validator } from "../../middleware";
 import { RoleEnum } from "../../enums/roleEnum";
-import { assignRoleValidator } from "../../validators";
+import { assignRoleValidator, updateProfileValidator } from "../../validators";
 
 const userRoutes = Router();
+
+// Self-profile routes — declared before /:id so "me" is never parsed as an id.
+// Any signed-in user; role and email have their own dedicated paths.
+userRoutes.get(
+  "/me",
+  exceptionHandler(Guard.grantAccess),
+  exceptionHandler(UserController.getMe)
+);
+
+userRoutes.patch(
+  "/me",
+  exceptionHandler(Guard.grantAccess),
+  exceptionHandler(Validator.check(updateProfileValidator)),
+  exceptionHandler(UserController.updateMe)
+);
 
 // Admin: view all users
 userRoutes.get(
