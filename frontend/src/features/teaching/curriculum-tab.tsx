@@ -43,7 +43,7 @@ export function CurriculumTab({ courseId }: { courseId: number }) {
           status === 403
             ? "Only the course owner, staff members, or an admin can edit this curriculum."
             : status === 404
-              ? "Course not found — it may have been deleted."
+              ? "Course not found. It may have been deleted."
               : toApiError(query.error).message
         }
       />

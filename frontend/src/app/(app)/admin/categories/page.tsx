@@ -12,7 +12,7 @@ import { useCategories } from "@/features/catalog/queries";
 import { toApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 
-const SLUG_HINT = "Lowercase letters, numbers and hyphens — leave empty to auto-generate.";
+const SLUG_HINT = "Lowercase letters, numbers and hyphens. Leave empty to auto-generate.";
 
 /**
  * Category CRUD. Slug is optional on create (server derives it from
@@ -57,7 +57,7 @@ export default function AdminCategoriesPage() {
         <PageHeader
           eyebrow="Admin"
           title="Categories"
-          description="Catalog navigation. Deleting a category keeps courses — they simply lose their filter grouping."
+          description="Catalog navigation. Deleting a category keeps its courses; they simply lose their filter grouping."
         />
 
         {query.isLoading ? (
@@ -89,7 +89,7 @@ export default function AdminCategoriesPage() {
                 <EmptyState
                   icon="layers"
                   title="No categories yet"
-                  description="Create the first one below — the catalog groups courses by it."
+                  description="Create the first one below; the catalog groups courses by it."
                 />
               </li>
             ) : null}

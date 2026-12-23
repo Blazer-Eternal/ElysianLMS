@@ -4,7 +4,9 @@ import { Icon } from "@/components/ui/icon";
 import { StatsBand } from "@/features/landing/stats-band";
 import { FeaturedCourses } from "@/features/landing/featured-courses";
 import { CategoryIndex } from "@/features/landing/category-index";
-import { ProductTour } from "@/features/landing/product-tour";
+import { OutcomesSection } from "@/features/landing/outcomes";
+import { HeroMosaic } from "@/features/landing/hero-mosaic";
+import { TrustStrip } from "@/features/landing/trust-strip";
 import { InstructorSection } from "@/features/landing/instructors";
 import { TestimonialSection } from "@/features/landing/testimonials";
 import { PricingSection } from "@/features/landing/pricing";
@@ -30,11 +32,11 @@ const STRUCTURED_DATA = {
 };
 
 /**
- * Landing page. Editorial composition: one strong headline, real product
- * fragments and real screenshots instead of illustrations, ruled sections
- * instead of card grids. No gradients, no decorative badges, no
- * fade-on-scroll. Data-backed sections (stats, catalog, instructors,
- * reviews) render live and remove themselves if the API is unavailable.
+ * Landing page. Editorial composition: one strong headline, a mosaic of
+ * live product data instead of screenshots, ruled sections instead of
+ * card grids. No gradients, no decorative badges, no fade-on-scroll.
+ * Data-backed sections (stats, catalog, instructors, reviews) render
+ * live and remove themselves if the API is unavailable.
  */
 export default function LandingPage() {
   return (
@@ -73,69 +75,16 @@ export default function LandingPage() {
             </p>
           </div>
 
-          {/* Product fragments, built from real UI parts */}
-          <div className="relative lg:pl-6">
-            {/* Course card */}
-            <div className="rounded-card border border-line bg-surface shadow-[0_1px_0_rgba(27,27,23,0.04)]">
-              <div className="flex items-start gap-4 border-b border-line p-5">
-                <span
-                  aria-hidden
-                  className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-pine-soft font-display text-2xl font-semibold text-pine"
-                >
-                  S
-                </span>
-                <div className="min-w-0">
-                  <p className="label">Course · In progress</p>
-                  <p className="mt-1 font-display text-lg leading-snug font-semibold text-ink">
-                    Systems Thinking Foundations
-                  </p>
-                  <p className="mt-0.5 text-[13px] text-ink-muted">
-                    Dr. Sarah Nolan · 6 sections · 24 lessons
-                  </p>
-                </div>
-              </div>
-              <div className="px-5 py-4">
-                <div className="flex items-center gap-3">
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-muted">
-                    <div className="h-full w-[62%] rounded-full bg-pine" />
-                  </div>
-                  <span className="font-mono text-xs tabular-nums text-ink-muted">62%</span>
-                </div>
-                <div className="mt-4 flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-[13px] text-ink-muted">
-                    <Icon name="play" size={14} className="text-pine" />
-                    Lesson 9: Feedback loops
-                  </span>
-                  <span className="rounded-(--radius-control) border border-pine bg-pine px-3 py-1.5 text-xs font-medium text-paper">
-                    Continue
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Quiz result, offset like a printed slip */}
-            <div className="-mt-4 ml-auto w-[86%] rounded-card border border-line bg-surface shadow-[0_1px_0_rgba(27,27,23,0.04)] sm:-mt-6">
-              <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-                <p className="label">Quiz result</p>
-                <span className="inline-flex items-center gap-1 rounded-full border border-pine/35 bg-pine-soft px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.08em] text-pine">
-                  <Icon name="check" size={11} strokeWidth={2.2} />
-                  Passed
-                </span>
-              </div>
-              <div className="flex items-end gap-4 px-5 py-4">
-                <p className="font-mono text-4xl leading-none tabular-nums text-ink">84</p>
-                <p className="pb-1 text-[13px] text-ink-muted">
-                  out of 100
-                  <span className="block">Pass mark 70 · Attempt 2 of 3</span>
-                </p>
-              </div>
-            </div>
-          </div>
+          {/* Live product fragments: newest course, real counters, a verified review */}
+          <HeroMosaic />
         </div>
       </section>
 
       {/* ------------------------ Live platform stats ----------------------- */}
       <StatsBand />
+
+      {/* --------------------------- Trust strip --------------------------- */}
+      <TrustStrip />
 
       {/* --------------------------- Capability band -------------------------- */}
       <section className="border-b border-line bg-surface">
@@ -213,8 +162,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* --------------------------- Product tour ---------------------------- */}
-      <ProductTour />
+      {/* --------------------------- Outcomes table -------------------------- */}
+      <OutcomesSection />
 
       {/* ------------------------------ Two sides ----------------------------- */}
       <section className="border-b border-line">

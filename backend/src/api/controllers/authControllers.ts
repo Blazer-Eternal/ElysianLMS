@@ -72,7 +72,7 @@ export class AuthController {
       data:
         environment === "production" || !devResetToken
           ? undefined
-          : { devResetToken, devNotice: "Development only — never returned in production" },
+          : { devResetToken, devNotice: "Development only; never returned in production" },
     });
   }
 
@@ -81,7 +81,7 @@ export class AuthController {
 
     return res.status(200).json({
       success: true,
-      message: "Password has been reset. All sessions were logged out — please sign in again",
+      message: "Password has been reset. All sessions were logged out; please sign in again",
     });
   }
 }

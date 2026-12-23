@@ -7,7 +7,7 @@ const COLUMNS = [
       { href: "/courses", label: "Course catalog" },
       { href: "/about", label: "About Elysian" },
       { href: "/#how-it-works", label: "How it works" },
-      { href: "/#product-tour", label: "Inside the product" },
+      { href: "/#experience", label: "Learning experience" },
       { href: "/#pricing", label: "Pricing" },
       { href: "/#faq", label: "FAQ" },
     ],

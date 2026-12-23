@@ -31,7 +31,7 @@ export class EnrollmentServices {
       throw new AppError(400, "This course is not open for enrollment");
     }
     if (course.price > 0) {
-      throw new AppError(400, "This course is paid — purchase it through the order flow");
+      throw new AppError(400, "This course is paid; purchase it through the order flow");
     }
     if (await this.enrollmentRepository.findByUserAndCourse(user.userId, courseId)) {
       throw new AppError(409, "You are already enrolled in this course");

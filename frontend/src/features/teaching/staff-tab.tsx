@@ -191,7 +191,7 @@ export function StaffTab({ courseId }: { courseId: number }) {
         <div className="w-full">
           <p className={cn("text-[13px] leading-5", error ? "text-clay" : "text-ink-muted")}>
             {error ||
-              "The API resolves people by numeric user id — admins can find ids under Admin → Users."}
+              "The API resolves people by numeric user id. Admins can find ids under Admin → Users."}
           </p>
         </div>
       </form>

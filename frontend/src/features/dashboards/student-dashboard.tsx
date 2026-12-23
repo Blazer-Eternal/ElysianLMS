@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useStudentDashboard } from "@/features/dashboards/queries";
+import { useCatalog } from "@/features/catalog/queries";
 import { CourseRows } from "@/features/learning/course-rows";
 import {
   DashboardError,
@@ -13,10 +14,17 @@ import { PageHeader } from "@/components/layout/page";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
-import { EmptyState } from "@/components/ui/primitives";
+import { EmptyState, ProgressBar, Skeleton } from "@/components/ui/primitives";
 import { Thumb } from "@/components/ui/thumb";
 import { formatPrice, timeAgo } from "@/lib/utils";
+import type { StudentCourseSummary } from "@/types/dashboard";
 
+/**
+ * Student dashboard in the reference's shape: continue-learning cards
+ * with real progress first, then catalog suggestions the student is not
+ * enrolled in, then the full enrollment list. The right rail carries the
+ * headline tiles, quiz performance and reviews still waiting.
+ */
 export function StudentDashboard() {
   const { user } = useAuth();
   const query = useStudentDashboard();
@@ -29,6 +37,11 @@ export function StudentDashboard() {
   const data = query.data;
   const firstName = user?.name.split(" ")[0] ?? "there";
 
+  const inProgress = data.courses.filter(
+    (course) => course.percent > 0 && course.percent < 100
+  );
+  const enrolledIds = new Set(data.courses.map((course) => course.id));
+
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
@@ -40,19 +53,6 @@ export function StudentDashboard() {
             Browse courses
           </ButtonLink>
         }
-      />
-
-      <StatStrip
-        items={[
-          { label: "Enrolled", value: data.summary.enrolled },
-          { label: "Completed", value: data.summary.completed },
-          { label: "In progress", value: data.summary.inProgress },
-          {
-            label: "Avg. progress",
-            value: `${data.summary.averageProgress}%`,
-            note: "across active courses",
-          },
-        ]}
       />
 
       {data.pendingOrder ? (
@@ -75,39 +75,42 @@ export function StudentDashboard() {
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[1.65fr_1fr]">
-        {/* Left column: resume + enrollments */}
+      <div className="grid gap-6 lg:grid-cols-[1.7fr_1fr]">
+        {/* Left column: continue learning, suggestions, enrollments */}
         <div className="flex flex-col gap-6">
-          {data.continueLearning ? (
-            <Card>
-              <CardBody>
-                <p className="label">Continue learning</p>
-                <h2 className="mt-2 font-display text-2xl font-semibold text-ink">
-                  {data.continueLearning.courseTitle}
-                </h2>
-                <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-muted">
-                  <span>{data.continueLearning.sectionTitle}</span>
-                  <Icon name="chevron-right" size={13} />
-                  <span className="text-ink">{data.continueLearning.lessonTitle}</span>
-                </p>
-                <div className="mt-5 flex flex-wrap items-center gap-3">
-                  <ButtonLink
-                    href={`/learn/${data.continueLearning.courseId}?lesson=${data.continueLearning.lessonId}`}
-                    iconStart="play"
-                  >
-                    Resume lesson
-                  </ButtonLink>
-                  <ButtonLink
-                    href={`/learn/${data.continueLearning.courseId}`}
-                    variant="quiet"
-                    size="sm"
-                  >
-                    Open course
-                  </ButtonLink>
+          {inProgress.length > 0 ? (
+            <section>
+              <div className="flex items-end justify-between gap-4 pb-4">
+                <div>
+                  <p className="label pb-2">Continue learning</p>
+                  <h2 className="font-display text-xl font-semibold text-ink">
+                    Pick up where you stopped
+                  </h2>
                 </div>
-              </CardBody>
-            </Card>
+                <Link
+                  href="/my-learning"
+                  className="text-sm text-pine hover:text-pine-deep"
+                >
+                  All enrollments
+                </Link>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {inProgress.map((course) => (
+                  <ContinueCard
+                    key={course.id}
+                    course={course}
+                    resumeLessonId={
+                      data.continueLearning?.courseId === course.id
+                        ? data.continueLearning.lessonId
+                        : null
+                    }
+                  />
+                ))}
+              </div>
+            </section>
           ) : null}
+
+          <SuggestionGrid enrolledIds={enrolledIds} hasEnrollments={data.courses.length > 0} />
 
           {data.courses.length > 0 ? (
             <Card>
@@ -124,7 +127,7 @@ export function StudentDashboard() {
                 <CourseRows courses={data.courses} />
               </div>
             </Card>
-          ) : data.continueLearning ? null : (
+          ) : inProgress.length === 0 ? (
             <EmptyState
               icon="book"
               title="No enrollments yet"
@@ -135,11 +138,25 @@ export function StudentDashboard() {
                 </ButtonLink>
               }
             />
-          )}
+          ) : null}
         </div>
 
-        {/* Right column: quizzes + reviews */}
+        {/* Right rail: headline tiles, quizzes, reviews */}
         <div className="flex flex-col gap-6">
+          <StatStrip
+            className="lg:grid-cols-2"
+            items={[
+              { label: "Enrolled", value: data.summary.enrolled },
+              { label: "Completed", value: data.summary.completed },
+              { label: "In progress", value: data.summary.inProgress },
+              {
+                label: "Avg. progress",
+                value: `${data.summary.averageProgress}%`,
+                note: "across active courses",
+              },
+            ]}
+          />
+
           <Card>
             <CardHeader title="Quiz performance" subtitle="All attempts across your courses" />
             <CardBody className="pt-5">
@@ -239,5 +256,137 @@ export function StudentDashboard() {
         </div>
       </div>
     </div>
+  );
+}
+
+/* ------------------------- continue learning card ------------------------- */
+
+function ContinueCard({
+  course,
+  resumeLessonId,
+}: {
+  course: StudentCourseSummary;
+  resumeLessonId: number | null;
+}) {
+  const href =
+    resumeLessonId !== null
+      ? `/learn/${course.id}?lesson=${resumeLessonId}`
+      : `/learn/${course.id}`;
+
+  return (
+    <div className="flex flex-col rounded-card border border-line bg-surface p-5">
+      <p className="label">In progress</p>
+      <h3 className="mt-2 font-display text-lg leading-snug font-semibold text-ink">
+        <Link href={`/courses/${course.id}`} className="link-underline">
+          {course.title}
+        </Link>
+      </h3>
+
+      <div className="mt-4 flex items-center gap-3">
+        <ProgressBar value={course.percent} className="flex-1" />
+        <span className="font-mono text-xs tabular-nums text-ink-muted">{course.percent}%</span>
+      </div>
+      <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+        {course.completedLessons} of {course.totalLessons} lessons
+      </p>
+
+      <div className="mt-4 flex items-center justify-between border-t border-line pt-3.5">
+        <ButtonLink href={href} size="sm" iconStart="play">
+          Resume
+        </ButtonLink>
+        <span className="text-[13px] text-ink-muted">
+          enrolled {timeAgo(course.enrolledAt)}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------- catalog suggestions --------------------------- */
+
+/**
+ * Newest published courses the student is not enrolled in. Real catalog
+ * data; hides itself when everything is enrolled or the API is down.
+ */
+function SuggestionGrid({
+  enrolledIds,
+  hasEnrollments,
+}: {
+  enrolledIds: Set<number>;
+  hasEnrollments: boolean;
+}) {
+  const query = useCatalog({ page: 1, category: null });
+
+  if (query.isError) return null;
+
+  const courses = (query.data?.courses ?? [])
+    .filter((course) => !enrolledIds.has(course.id))
+    .slice(0, 4);
+
+  if (query.isLoading) {
+    return (
+      <section>
+        <div className="pb-4">
+          <p className="label pb-2">Up next</p>
+          <h2 className="font-display text-xl font-semibold text-ink">
+            Published courses you have not started
+          </h2>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {Array.from({ length: 2 }).map((_, index) => (
+            <div key={index} className="rounded-card border border-line bg-surface p-5">
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="mt-3 h-5 w-56" />
+              <Skeleton className="mt-3 h-4 w-40" />
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  if (courses.length === 0) return null;
+
+  return (
+    <section>
+      <div className="flex items-end justify-between gap-4 pb-4">
+        <div>
+          <p className="label pb-2">Up next</p>
+          <h2 className="font-display text-xl font-semibold text-ink">
+            {hasEnrollments
+              ? "Published courses you have not started"
+              : "Start with the catalog"}
+          </h2>
+        </div>
+        <Link href="/courses" className="text-sm text-pine hover:text-pine-deep">
+          Browse all
+        </Link>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {courses.map((course) => (
+          <Link
+            key={course.id}
+            href={`/courses/${course.id}`}
+            className="group flex flex-col rounded-card border border-line bg-surface p-5 transition-colors hover:border-line-strong"
+          >
+            <p className="label">{course.category?.name ?? "Course"}</p>
+            <h3 className="mt-2 font-display text-lg leading-snug font-semibold text-ink">
+              <span className="link-underline">{course.title}</span>
+            </h3>
+            <p className="mt-1.5 text-[13px] text-ink-muted">
+              {course.teacher?.name ?? "Instructor"}
+            </p>
+            <p className="mt-4 flex items-center justify-between border-t border-line pt-3.5 text-[13px]">
+              <span className="text-ink-muted">
+                {course.price === 0 ? "Free" : formatPrice(course.price)}
+              </span>
+              <span className="font-mono text-[11px] uppercase tracking-widest text-pine transition-colors group-hover:text-pine-deep">
+                View
+              </span>
+            </p>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }

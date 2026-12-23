@@ -19,6 +19,7 @@ import { formatPrice, timeAgo } from "@/lib/utils";
 import { ORDER_STATUS_TONE } from "@/constants/status";
 import type { ApiEnvelope } from "@/types/api";
 import type { OrderStatus } from "@/types/course";
+import type { AdminDashboard, AdminOrderStatusBucket } from "@/types/dashboard";
 
 export function AdminDashboard() {
   const query = useAdminDashboard();
@@ -212,6 +213,12 @@ export function AdminDashboard() {
 
         {/* Right column */}
         <div className="flex flex-col gap-6">
+          {/* Revenue by order status */}
+          <RevenueBars
+            ordersByStatus={data.ordersByStatus}
+            revenue={data.revenue}
+          />
+
           {/* Risk flags */}
           {riskCount > 0 ? (
             <div className="rounded-card border border-amber/40 bg-amber-soft px-5 py-4">
@@ -314,6 +321,74 @@ export function AdminDashboard() {
         </div>
       </div>
     </div>
+  );
+}
+
+/* --------------------------- revenue by status --------------------------- */
+
+const REVENUE_ROWS: Array<{ key: string; label: string; tone: string }> = [
+  { key: "paid", label: "Paid", tone: "var(--pine)" },
+  { key: "pending", label: "Pending", tone: "var(--amber)" },
+  { key: "refunded", label: "Refunded", tone: "var(--clay)" },
+  { key: "failed", label: "Failed", tone: "var(--line-strong)" },
+];
+
+/**
+ * Earnings chart for the admin console: horizontal bars per order
+ * status, amounts straight from the reconciliation queue. Renders
+ * nothing when no orders exist.
+ */
+function RevenueBars({
+  ordersByStatus,
+  revenue,
+}: {
+  ordersByStatus: Record<string, AdminOrderStatusBucket>;
+  revenue: AdminDashboard["revenue"];
+}) {
+  const rows = REVENUE_ROWS.map((row) => ({
+    ...row,
+    bucket: ordersByStatus[row.key],
+  })).filter((row) => row.bucket && row.bucket.count > 0);
+
+  if (rows.length === 0) return null;
+
+  const max = Math.max(...rows.map((row) => row.bucket.amount), 1);
+
+  return (
+    <Card>
+      <CardHeader
+        title="Revenue by order status"
+        subtitle="Confirmed and queued payments"
+        action={
+          <span className="font-mono text-[11px] uppercase tracking-widest text-ink-muted">
+            net {formatPrice(revenue.net)}
+          </span>
+        }
+      />
+      <div className="flex flex-col gap-4 px-5 py-5 sm:px-6">
+        {rows.map((row) => (
+          <div key={row.key}>
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted">
+                {row.label} · {row.bucket.count}
+              </span>
+              <span className="font-mono text-sm tabular-nums text-ink">
+                {formatPrice(row.bucket.amount)}
+              </span>
+            </div>
+            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-muted">
+              <div
+                className="h-full rounded-full"
+                style={{
+                  width: `${Math.max((row.bucket.amount / max) * 100, 2)}%`,
+                  background: row.tone,
+                }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
   );
 }
 

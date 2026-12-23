@@ -17,7 +17,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
     return (
       <ErrorState
         title="Admins only"
-        description="Your account does not carry the admin role. Ask an admin if you need access — the dashboard stays open in the meantime."
+        description="Your account does not carry the admin role. Ask an admin if you need access; the dashboard stays open in the meantime."
         action={
           <ButtonLink href="/dashboard" variant="secondary" size="sm" iconStart="chevron-left">
             Back to dashboard

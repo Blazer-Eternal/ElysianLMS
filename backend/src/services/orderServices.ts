@@ -46,7 +46,7 @@ export class OrderServices {
       throw new AppError(400, "This course is not open for enrollment");
     }
     if (course.price <= 0) {
-      throw new AppError(400, "This course is free — use the enroll endpoint instead");
+      throw new AppError(400, "This course is free; use the enroll endpoint instead");
     }
     if (await this.enrollmentRepository.findByUserAndCourse(user.userId, courseId)) {
       throw new AppError(409, "You are already enrolled in this course");

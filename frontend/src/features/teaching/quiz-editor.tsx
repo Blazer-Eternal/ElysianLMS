@@ -88,7 +88,7 @@ export function QuizEditor({
           status === 403
             ? "Only the course owner, staff, or an admin can open the quiz editor."
             : status === 404
-              ? "This quiz no longer exists — it may have been deleted with its lesson."
+              ? "This quiz no longer exists. It may have been deleted with its lesson."
               : toApiError(query.error).message
         }
       />
@@ -387,7 +387,7 @@ function QuestionForm({
       return;
     }
     if (trimmedOptions.some((option) => !option.text)) {
-      setError("Every option needs text — or remove the empty row.");
+      setError("Every option needs text, or remove the empty row.");
       return;
     }
     if (trimmedOptions.filter((option) => option.correct).length !== 1) {
@@ -417,7 +417,7 @@ function QuestionForm({
         <p className="text-sm font-medium text-ink">
           Options{" "}
           <span className="font-normal text-ink-muted">
-            — select the correct answer
+            {" "}· select the correct answer
           </span>
         </p>
         {options.map((option, index) => (

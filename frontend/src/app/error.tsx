@@ -27,7 +27,7 @@ export default function GlobalError({
           Something broke on this page
         </h1>
         <p className="mt-3 text-[15px] leading-7 text-ink-muted">
-          The rest of the site is likely fine — retry, or go back to the dashboard.
+          The rest of the site is likely fine. Retry, or go back to the dashboard.
         </p>
 
         <p className="mt-4 rounded-(--radius-control) bg-surface-muted px-3 py-2 font-mono text-[12px] wrap-break-word text-ink-muted">

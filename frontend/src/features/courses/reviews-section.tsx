@@ -240,7 +240,7 @@ export function ReviewsSection({
                             {review.comment}
                           </p>
                         ) : (
-                          <p className="mt-1.5 text-sm italic text-ink-muted">
+                          <p className="mt-1.5 text-sm text-ink-muted">
                             Rated without a comment.
                           </p>
                         )}

@@ -28,7 +28,7 @@ export class OrderController {
   static async createOrder(req: CustomRequestInterface, res: Response) {
     const { courseId, gateway } = req.body;
     const order = await orderServices.createOrder(req.user, courseId, gateway);
-    return res.status(201).json({ success: true, message: "Order created — complete payment at the gateway", data: order });
+    return res.status(201).json({ success: true, message: "Order created. Complete payment at the gateway.", data: order });
   }
 
   // Until real eSewa/Khalti callbacks land, admins confirm payments manually

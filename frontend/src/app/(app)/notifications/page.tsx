@@ -40,7 +40,7 @@ export default function NotificationsPage() {
       <PageHeader
         eyebrow="Account"
         title="Notifications"
-        description="Course updates, payment confirmations, review activity and certificates — newest first."
+        description="Course updates, payment confirmations, review activity and certificates, newest first."
         actions={
           unread > 0 ? (
             <Button

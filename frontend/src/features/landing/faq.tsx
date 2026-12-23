@@ -5,12 +5,12 @@ const QUESTIONS: { question: string; answer: string }[] = [
   {
     question: "Do I need to pay to start learning?",
     answer:
-      "No. Free courses open the moment you enroll — no card, no trial timer. Paid courses are one-time purchases confirmed through eSewa or Khalti before access is granted.",
+      "No. Free courses open the moment you enroll: no card, no trial timer. Paid courses are one-time purchases confirmed through eSewa or Khalti before access is granted.",
   },
   {
     question: "How is a course marked as completed?",
     answer:
-      "By finishing it: every lesson in every section is recorded as progress on the server. Opening a lesson is not enough — you mark it complete, and your percentage reflects only completed work.",
+      "By finishing it: every lesson in every section is recorded as progress on the server. Opening a lesson is not enough; you mark it complete, and your percentage reflects only completed work.",
   },
   {
     question: "How do quizzes and exams get scored?",
@@ -30,7 +30,7 @@ const QUESTIONS: { question: string; answer: string }[] = [
   {
     question: "What can instructors see about my progress?",
     answer:
-      "Your lesson completions, quiz attempts and scores within their courses — nothing outside them. Instructors and TAs share the same course workspace under explicit roles.",
+      "Your lesson completions, quiz attempts and scores within their courses, and nothing outside them. Instructors and TAs share the same course workspace under explicit roles.",
   },
 ];
 
@@ -44,7 +44,7 @@ export function FaqSection() {
             Questions students actually ask.
           </h2>
           <p className="mt-4 text-[15px] leading-6 text-ink-muted">
-            Still unsure? Create an account and browse first — nothing is
+            Still unsure? Create an account and browse first; nothing is
             charged until you enroll in a paid course.
           </p>
         </div>

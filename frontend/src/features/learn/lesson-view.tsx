@@ -4,16 +4,19 @@ import { useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/primitives";
+import { Tabs, TabPanel } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { youtubeEmbedUrl } from "@/features/learn/queries";
-import { BookmarkButton, NotesButton } from "@/features/learn/lesson-tools";
+import { BookmarkButton, NotesPanel } from "@/features/learn/lesson-tools";
+import { useLessonNotes } from "@/features/learn/lesson-tool-queries";
 import type { LessonPayload } from "@/types/progress";
 import type { FlatLesson } from "@/features/learn/queries";
 
 /**
- * The lesson pane: media first (or text when there is no video), then
- * the quiz card, then explicit prev / complete / next controls.
- * Everything about position comes from the page; this stays presentational.
+ * The lesson pane: header with status, then Overview / Notes tabs
+ * (media and text first, the quiz card after), then explicit
+ * prev / complete / next controls. Everything about position comes
+ * from the page; this stays presentational.
  */
 export function LessonView({
   courseId,
@@ -37,6 +40,9 @@ export function LessonView({
   onNavigate: (lessonId: number) => void;
 }) {
   const { lesson, course, quiz } = payload;
+  const [tab, setTab] = useState("overview");
+  const notes = useLessonNotes(lesson.id);
+  const noteCount = notes.data?.length ?? 0;
 
   return (
     <article>
@@ -61,75 +67,91 @@ export function LessonView({
         </span>
       </header>
 
-      {/* Lesson tools: private bookmark + notes */}
+      {/* Lesson tools: private bookmark */}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <BookmarkButton lessonId={lesson.id} />
-        <NotesButton lessonId={lesson.id} />
       </div>
 
-      {/* Media */}
-      <div className="mt-7">
-        <LessonMedia lesson={lesson} />
-      </div>
+      {/* Tabs: overview (media + text) and private notes */}
+      <div className="mt-5">
+        <Tabs
+          items={[
+            { id: "overview", label: "Overview" },
+            { id: "notes", label: "Notes", count: noteCount },
+          ]}
+          value={tab}
+          onChange={setTab}
+          label="Lesson sections"
+        />
 
-      {/* Text content */}
-      {lesson.content?.trim() ? (
-        <div className="mt-6 flex flex-col gap-4 text-[15px] leading-7 text-ink">
-          {lesson.content
-            .split(/\n+/)
-            .map((paragraph) => paragraph.trim())
-            .filter(Boolean)
-            .map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
-        </div>
-      ) : null}
+        <TabPanel id="overview" value={tab} className="pt-6">
+          {/* Media */}
+          <LessonMedia lesson={lesson} />
 
-      {!lesson.content?.trim() && !lesson.videoRef ? (
-        <div className="mt-6">
-          <EmptyState
-            icon="document"
-            title="No content in this lesson yet"
-            description="The instructor has not attached reading or video here. Check the next lesson or come back later."
-            className="border-solid py-8"
-          />
-        </div>
-      ) : null}
+          {/* Text content */}
+          {lesson.content?.trim() ? (
+            <div className="mt-6 flex flex-col gap-4 text-[15px] leading-7 text-ink">
+              {lesson.content
+                .split(/\n+/)
+                .map((paragraph) => paragraph.trim())
+                .filter(Boolean)
+                .map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
+            </div>
+          ) : null}
 
-      {/* Quiz */}
-      {quiz ? (
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-surface px-5 py-4">
-          <div className="min-w-0">
-            <p className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <Icon name="document" size={16} className="text-amber" />
-              Quiz · {quiz.title}
-            </p>
-            <p className="mt-1 text-[13px] text-ink-muted">
-              Pass mark {quiz.passScore}%
-              {bestScore !== null ? (
-                <>
-                  {" "}
-                  · your best <span className="font-mono text-ink">{bestScore}%</span>
-                  {bestScore >= quiz.passScore ? (
-                    <span className="ml-1.5 text-pine">· passed</span>
+          {!lesson.content?.trim() && !lesson.videoRef ? (
+            <div className="mt-6">
+              <EmptyState
+                icon="document"
+                title="No content in this lesson yet"
+                description="The instructor has not attached reading or video here. Check the next lesson or come back later."
+                className="border-solid py-8"
+              />
+            </div>
+          ) : null}
+
+          {/* Quiz */}
+          {quiz ? (
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-surface px-5 py-4">
+              <div className="min-w-0">
+                <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+                  <Icon name="document" size={16} className="text-amber" />
+                  Quiz · {quiz.title}
+                </p>
+                <p className="mt-1 text-[13px] text-ink-muted">
+                  Pass mark {quiz.passScore}%
+                  {bestScore !== null ? (
+                    <>
+                      {" "}
+                      · your best <span className="font-mono text-ink">{bestScore}%</span>
+                      {bestScore >= quiz.passScore ? (
+                        <span className="ml-1.5 text-pine">· passed</span>
+                      ) : (
+                        <span className="ml-1.5 text-clay">· not passed yet</span>
+                      )}
+                    </>
                   ) : (
-                    <span className="ml-1.5 text-clay">· not passed yet</span>
+                    <> · not attempted yet</>
                   )}
-                </>
-              ) : (
-                <> · not attempted yet</>
-              )}
-            </p>
-          </div>
-          <ButtonLink
-            href={`/learn/${courseId}/quiz/${quiz.id}`}
-            iconStart={bestScore !== null && bestScore >= quiz.passScore ? "refresh" : "send"}
-            size="sm"
-          >
-            {bestScore === null ? "Take quiz" : "Open quiz"}
-          </ButtonLink>
-        </div>
-      ) : null}
+                </p>
+              </div>
+              <ButtonLink
+                href={`/learn/${courseId}/quiz/${quiz.id}`}
+                iconStart={bestScore !== null && bestScore >= quiz.passScore ? "refresh" : "send"}
+                size="sm"
+              >
+                {bestScore === null ? "Take quiz" : "Open quiz"}
+              </ButtonLink>
+            </div>
+          ) : null}
+        </TabPanel>
+
+        <TabPanel id="notes" value={tab} className="pt-6">
+          <NotesPanel lessonId={lesson.id} />
+        </TabPanel>
+      </div>
 
       {/* Footer navigation */}
       <div className="rule-top mt-10 flex flex-wrap items-center justify-between gap-3 pt-5">

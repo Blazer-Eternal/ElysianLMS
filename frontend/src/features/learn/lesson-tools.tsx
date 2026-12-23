@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { Modal } from "@/components/ui/modal";
 import { Textarea } from "@/components/ui/field";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/primitives";
 import { useToast } from "@/components/providers/toast-provider";
@@ -54,32 +53,12 @@ export function BookmarkButton({ lessonId }: { lessonId: number }) {
 
 /* -------------------------------- notes --------------------------------- */
 
-/** Opens the notes dialog for the current lesson, with a live count. */
-export function NotesButton({ lessonId }: { lessonId: number }) {
-  const [open, setOpen] = useState(false);
-  const notes = useLessonNotes(lessonId);
-  const count = notes.data?.length ?? 0;
-
-  return (
-    <>
-      <Button
-        variant="secondary"
-        size="sm"
-        iconStart="pencil"
-        onClick={() => setOpen(true)}
-        aria-haspopup="dialog"
-      >
-        Notes{count > 0 ? ` (${count})` : ""}
-      </Button>
-
-      {open ? (
-        <NotesModal lessonId={lessonId} onClose={() => setOpen(false)} />
-      ) : null}
-    </>
-  );
-}
-
-function NotesModal({ lessonId, onClose }: { lessonId: number; onClose: () => void }) {
+/**
+ * Inline notes panel for the lesson's Notes tab: add, edit and delete
+ * notes for the current lesson. Private to the student; nothing here is
+ * shared with the instructor.
+ */
+export function NotesPanel({ lessonId }: { lessonId: number }) {
   const notes = useLessonNotes(lessonId);
   const mutations = useNoteMutations(lessonId);
   const { push } = useToast();
@@ -128,14 +107,11 @@ function NotesModal({ lessonId, onClose }: { lessonId: number; onClose: () => vo
   };
 
   return (
-    <Modal
-      open
-      onClose={onClose}
-      eyebrow="Lesson notes"
-      title="Your notes for this lesson"
-      description="Private to you — nothing here is shared with the instructor."
-      size="lg"
-    >
+    <div className="flex flex-col gap-5">
+      <p className="text-[13px] text-ink-muted">
+        Private to you; nothing here is shared with the instructor.
+      </p>
+
       {/* New note */}
       <div className="border-b border-line pb-4">
         <Textarea
@@ -162,7 +138,7 @@ function NotesModal({ lessonId, onClose }: { lessonId: number; onClose: () => vo
       </div>
 
       {/* Existing notes */}
-      <div className="max-h-[45vh] overflow-y-auto pt-4">
+      <div>
         {notes.isLoading ? (
           <div className="flex justify-center py-8">
             <Spinner label="Loading notes" />
@@ -264,6 +240,6 @@ function NotesModal({ lessonId, onClose }: { lessonId: number; onClose: () => vo
           </ul>
         )}
       </div>
-    </Modal>
+    </div>
   );
 }

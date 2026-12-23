@@ -35,8 +35,8 @@ export function TestimonialSection() {
             Written by people who finished.
           </h2>
           <p className="mt-4 text-[15px] leading-7 text-ink-muted">
-            Reviews are tied to real enrolments — one per student, per course —
-            so an average on a course page means something.
+            Reviews are tied to real enrolments (one per student, per
+            course), so an average on a course page means something.
           </p>
         </div>
 

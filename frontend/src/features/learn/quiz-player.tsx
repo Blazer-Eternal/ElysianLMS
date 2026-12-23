@@ -170,7 +170,7 @@ export function QuizPlayer({ courseId, quizId }: { courseId: number; quizId: num
                 ? `You cleared ${quiz.title} by ${result.score - quiz.passScore} point${
                     result.score - quiz.passScore === 1 ? "" : "s"
                   }. Your best score is recorded on the outline.`
-                : `Not past the ${quiz.passScore} mark yet. Review the lesson, then take it again — attempts are unlimited.`}
+                : `Not past the ${quiz.passScore} mark yet. Review the lesson, then take it again; attempts are unlimited.`}
             </p>
 
             <div className="mt-5 flex flex-wrap gap-2.5">

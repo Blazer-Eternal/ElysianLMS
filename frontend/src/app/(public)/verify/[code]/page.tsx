@@ -27,7 +27,7 @@ export default async function VerifyPage({ params }: Props) {
       </h1>
       <p className="mt-3 max-w-xl text-[15px] text-ink-muted">
         Enter a certificate code to confirm it was issued on Elysian. Results
-        show the holder&apos;s name, course and issue date — never an email
+        show the holder&apos;s name, course and issue date, never an email
         address.
       </p>
 

@@ -52,7 +52,7 @@ export default function TeachingPage() {
     event.preventDefault();
     const title = String(new FormData(event.currentTarget).get("title") ?? "").trim();
     if (!title) {
-      setCreateError("Give the course a working title — you can refine it later.");
+      setCreateError("Give the course a working title; you can refine it later.");
       return;
     }
     setCreateError("");
@@ -107,7 +107,7 @@ export default function TeachingPage() {
         title="Workspace"
         description={
           courses.length > 0
-            ? `${summary.totalCourses} course${summary.totalCourses === 1 ? "" : "s"} under your name — open one to build its curriculum, quiz staff, and publishing flow.`
+            ? `${summary.totalCourses} course${summary.totalCourses === 1 ? "" : "s"} under your name. Open one to build its curriculum, quiz staff, and publishing flow.`
             : "Every course you own or staff appears here."
         }
         actions={
@@ -152,7 +152,7 @@ export default function TeachingPage() {
             description={
               canCreate
                 ? "Create your first draft, add a section and a lesson, then submit it for review."
-                : "You are staff on courses owned by others — ask the owner or an admin for access."
+                : "You are staff on courses owned by others. Ask the owner or an admin for access."
             }
             action={
               canCreate ? (

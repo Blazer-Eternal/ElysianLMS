@@ -30,7 +30,7 @@ export function PricingSection() {
           </h2>
           <p className="mt-4 text-[15px] leading-7 text-ink-muted">
             Students pay nothing to learn. Instructors set their own prices
-            and keep what they earn — Elysian charges no platform fee on
+            and keep what they earn: Elysian charges no platform fee on
             free courses.
           </p>
         </div>

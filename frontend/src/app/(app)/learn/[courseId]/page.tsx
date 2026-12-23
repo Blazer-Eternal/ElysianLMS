@@ -164,19 +164,7 @@ function LearnInner() {
   /* -------------------------------- render -------------------------------- */
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[19rem_1fr]">
-      {/* Desktop outline */}
-      <aside className="sticky top-0 hidden h-dvh border-r border-line bg-surface lg:block">
-        <OutlineSidebar
-          courseId={courseId}
-          progress={progress}
-          activeLessonId={activeLessonId}
-          courseTitle={courseTitle}
-          onSelect={navigateTo}
-          className="h-full"
-        />
-      </aside>
-
+    <div className="grid min-h-dvh lg:grid-cols-[1fr_21rem]">
       {/* Lesson column */}
       <main className="min-w-0">
         {/* Mobile outline bar */}
@@ -239,6 +227,18 @@ function LearnInner() {
           )}
         </div>
       </main>
+
+      {/* Desktop right rail: completion header + numbered lesson list */}
+      <aside className="sticky top-0 hidden h-dvh border-l border-line bg-surface lg:block">
+        <OutlineSidebar
+          courseId={courseId}
+          progress={progress}
+          activeLessonId={activeLessonId}
+          courseTitle={courseTitle}
+          onSelect={navigateTo}
+          className="h-full"
+        />
+      </aside>
     </div>
   );
 }
@@ -295,8 +295,16 @@ function LessonError({
 
 function LearnSkeleton() {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[19rem_1fr]">
-      <aside className="sticky top-0 hidden h-dvh border-r border-line bg-surface p-5 lg:block">
+    <div className="grid min-h-dvh lg:grid-cols-[1fr_21rem]">
+      <main className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 lg:px-10">
+        <div className="flex flex-col gap-5">
+          <Skeleton className="h-3 w-40" />
+          <Skeleton className="h-10 w-3/4" />
+          <Skeleton className="aspect-video w-full" />
+          <Skeleton className="h-24 w-full" />
+        </div>
+      </main>
+      <aside className="sticky top-0 hidden h-dvh border-l border-line bg-surface p-5 lg:block">
         <div className="flex flex-col gap-3">
           <Spinner label="Loading course" />
           <Skeleton className="mt-4 h-4 w-full" />
@@ -306,14 +314,6 @@ function LearnSkeleton() {
           <Skeleton className="h-4 w-3/5" />
         </div>
       </aside>
-      <main className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 lg:px-10">
-        <div className="flex flex-col gap-5">
-          <Skeleton className="h-3 w-40" />
-          <Skeleton className="h-10 w-3/4" />
-          <Skeleton className="aspect-video w-full" />
-          <Skeleton className="h-24 w-full" />
-        </div>
-      </main>
     </div>
   );
 }

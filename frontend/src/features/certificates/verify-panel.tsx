@@ -36,7 +36,7 @@ export function VerifyPanel({ code }: { code: string }) {
         <EmptyState
           icon="search"
           title="Certificate not found"
-          description={`No certificate matches the code “${code}”. Check for typos — codes look like ELY-XXXX-XXXX-XXXX.`}
+          description={`No certificate matches the code “${code}”. Check for typos: codes look like ELY-XXXX-XXXX-XXXX.`}
           action={
             <ButtonLink href="/certificates" variant="secondary" size="sm" iconEnd="arrow-right">
               My certificates

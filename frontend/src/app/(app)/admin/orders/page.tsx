@@ -17,7 +17,7 @@ const STATUSES: Array<{ key: OrderStatus; label: string; hint: string }> = [
   {
     key: "pending",
     label: "Pending",
-    hint: "Awaiting reconciliation — match the payment in eSewa/Khalti first, then confirm with its transaction id.",
+    hint: "Awaiting reconciliation: match the payment in eSewa/Khalti first, then confirm with its transaction id.",
   },
   {
     key: "paid",

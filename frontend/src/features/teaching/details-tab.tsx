@@ -34,7 +34,7 @@ export function DetailsTab({ course }: { course: Course }) {
       return;
     }
     if (!description) {
-      setError("Write a short description — it appears on the course page.");
+      setError("Write a short description; it appears on the course page.");
       return;
     }
     if (!Number.isFinite(price) || price < 0) {

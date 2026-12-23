@@ -84,7 +84,7 @@ export const SEED_COURSES: SeedCourse[] = [
     status: CourseStatusEnum.draft,
     price: 0,
     description:
-      "Plan and execute digital campaigns across content, social, email and search — from goal setting to measurement.",
+      "Plan and execute digital campaigns across content, social, email and search, from goal setting to measurement.",
   },
   {
     key: "ml",

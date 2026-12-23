@@ -50,7 +50,7 @@ export class ReviewServices {
     await assertEnrolled(user.userId, courseId);
 
     if (await this.reviewRepository.findByUserAndCourse(user.userId, courseId)) {
-      throw new AppError(409, "You have already reviewed this course — update your existing review instead");
+      throw new AppError(409, "You have already reviewed this course. Update your existing review instead.");
     }
 
     const input: InputReviewInterface = {

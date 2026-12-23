@@ -51,7 +51,7 @@ export function LessonEditor({
       return;
     }
     if (provider !== "none" && !videoRef) {
-      setError("Paste the video link or ID — or switch the video source to none.");
+      setError("Paste the video link or ID, or switch the video source to none.");
       return;
     }
 
@@ -191,7 +191,7 @@ export function LessonEditor({
             <div className="min-w-0">
               <p className="text-sm font-medium text-ink">Quiz</p>
               <p className="text-[13px] text-ink-muted">
-                Multiple-choice questions scored by the server — students see results
+                Multiple-choice questions scored by the server. Students see results
                 after submitting.
               </p>
             </div>

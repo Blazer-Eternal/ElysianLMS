@@ -114,7 +114,7 @@ export function StatusActions({
           </Button>
         ) : (
           <span className="text-sm text-ink-muted">
-            Archived — an admin can restore it.
+            Archived. An admin can restore it.
           </span>
         )}
       </div>
