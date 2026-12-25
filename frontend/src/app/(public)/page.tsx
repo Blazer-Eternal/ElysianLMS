@@ -88,7 +88,7 @@ export default function LandingPage() {
           <figure className="img-breathe overflow-hidden rounded-card border border-line bg-surface-muted">
             <img
               src="/hero3.webp"
-              alt="A learning path laid out across the Elysian catalog"
+              alt="Inside the Elysian learning experience"
               width={800}
               height={225}
               className="block h-auto w-full object-cover"

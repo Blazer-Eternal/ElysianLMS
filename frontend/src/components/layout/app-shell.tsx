@@ -104,7 +104,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-surface lg:flex">
         <div className="px-5 py-6">
-          <Wordmark href="/dashboard" />
+          <Wordmark href={user?.role === "student" ? "/home" : "/dashboard"} />
         </div>
 
         <div className="flex-1 overflow-y-auto px-3 pb-4">
@@ -126,7 +126,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile / tablet top bar */}
       <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-paper px-4 py-3 lg:hidden">
-        <Wordmark href="/dashboard" />
+        <Wordmark href={user?.role === "student" ? "/home" : "/dashboard"} />
         <div className="flex items-center gap-2">
           <NotificationBell />
           <button
