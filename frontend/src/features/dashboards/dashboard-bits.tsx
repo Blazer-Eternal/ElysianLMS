@@ -1,43 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { ApiError } from "@/types/api";
 import { Button } from "@/components/ui/button";
 import { ErrorState, Skeleton } from "@/components/ui/primitives";
-import { cn } from "@/lib/utils";
-
-/**
- * Hairline stat band: mono numerals, divided cells, no floating boxes.
- * The single pattern all three dashboards use for headline numbers.
- */
-export function StatStrip({
-  items,
-  className,
-}: {
-  items: Array<{ label: string; value: ReactNode; note?: string }>;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-3 lg:grid-cols-4",
-        className
-      )}
-    >
-      {items.map((item) => (
-        <div key={item.label} className="bg-surface px-5 py-4">
-          <p className="label">{item.label}</p>
-          <p className="mt-1.5 font-mono text-2xl leading-none tabular-nums text-ink">
-            {item.value}
-          </p>
-          {item.note ? (
-            <p className="mt-1.5 text-[13px] text-ink-muted">{item.note}</p>
-          ) : null}
-        </div>
-      ))}
-    </div>
-  );
-}
 
 /** Query-in-flight skeleton shaped roughly like the real dashboard. */
 export function DashboardSkeleton() {

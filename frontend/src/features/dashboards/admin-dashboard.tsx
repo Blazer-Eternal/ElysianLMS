@@ -6,9 +6,7 @@ import { useAdminDashboard } from "@/features/dashboards/queries";
 import {
   DashboardError,
   DashboardSkeleton,
-  StatStrip,
 } from "@/features/dashboards/dashboard-bits";
-import { PageHeader } from "@/components/layout/page";
 import { useToast } from "@/components/providers/toast-provider";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -53,43 +51,76 @@ export function AdminDashboard() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader
-        eyebrow="Admin"
-        title="Platform overview"
-        description="Users, revenue, the review queue, and anything that needs a human decision."
-        actions={
-          <>
-            <ButtonLink href="/admin/orders" variant="secondary" iconEnd="arrow-right">
-              Orders
-            </ButtonLink>
-            <ButtonLink href="/admin/users" variant="secondary" iconEnd="arrow-right">
-              Users
-            </ButtonLink>
-          </>
-        }
-      />
+      {/* Console header */}
+      <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+        <div className="min-w-0">
+          <p className="label pb-2.5">Admin console</p>
+          <h1 className="font-display text-3xl font-semibold text-ink sm:text-[2.35rem]">
+            Platform overview
+          </h1>
+          <p className="mt-2 max-w-xl text-[15px] leading-6 text-ink-muted">
+            Users, revenue, the review queue, and anything that needs a human
+            decision.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2.5">
+          <ButtonLink href="/admin/orders" variant="secondary" iconEnd="arrow-right">
+            Orders
+          </ButtonLink>
+          <ButtonLink href="/admin/users" variant="secondary" iconEnd="arrow-right">
+            Users
+          </ButtonLink>
+        </div>
+      </header>
 
-      <StatStrip
-        items={[
-          {
-            label: "Users",
-            value: data.totals.users,
-            note: `${data.growth.signups7d} new in 7 days`,
-          },
-          { label: "Courses", value: data.totals.courses, note: `${data.totals.coursesByStatus.published ?? 0} published` },
-          { label: "Enrollments", value: data.totals.enrollments, note: `${data.growth.enrollments7d} new in 7 days` },
-          { label: "Reviews", value: data.totals.reviews },
-        ]}
-      />
+      {/* Control-room band: the platform's vital signs on one dark panel */}
+      <section className="rounded-card bg-pine px-6 py-6 sm:px-8">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 pb-5">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-paper/70">
+            Vital signs
+          </p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-paper/70">
+            +{data.growth.signups7d} signups · +{data.growth.enrollments7d} enrollments · last 7 days
+          </p>
+        </div>
 
-      <StatStrip
-        items={[
-          { label: "Paid", value: formatPrice(data.revenue.paid), note: `${data.ordersByStatus.paid?.count ?? 0} orders` },
-          { label: "Net", value: formatPrice(data.revenue.net), note: "paid minus refunded" },
-          { label: "Refunded", value: formatPrice(data.revenue.refunded) },
-          { label: "Pending", value: formatPrice(data.revenue.pending), note: `${data.ordersByStatus.pending?.count ?? 0} awaiting confirm` },
-        ]}
-      />
+        <dl className="grid grid-cols-2 gap-x-8 gap-y-7 sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            {
+              label: "Users",
+              value: data.totals.users,
+              note: `${data.totals.students} students · ${data.totals.teachers} teachers`,
+            },
+            {
+              label: "Courses",
+              value: data.totals.courses,
+              note: `${data.totals.coursesByStatus.published ?? 0} published · ${data.totals.coursesByStatus.pending ?? 0} in review`,
+            },
+            { label: "Enrollments", value: data.totals.enrollments, note: "all time" },
+            { label: "Reviews", value: data.totals.reviews, note: "verified only" },
+            {
+              label: "Net revenue",
+              value: formatPrice(data.revenue.net),
+              note: `${data.ordersByStatus.paid?.count ?? 0} paid orders`,
+            },
+            {
+              label: "Banned",
+              value: data.totals.bannedUsers,
+              note: data.totals.bannedUsers > 0 ? "suspended accounts" : "clean slate",
+            },
+          ].map((item) => (
+            <div key={item.label} className="border-t border-paper/30 pt-3.5">
+              <dd className="font-mono text-[1.6rem] leading-none tabular-nums text-paper">
+                {item.value}
+              </dd>
+              <dt className="pt-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-paper/70">
+                {item.label}
+              </dt>
+              <p className="mt-1.5 text-[13px] leading-5 text-paper/60">{item.note}</p>
+            </div>
+          ))}
+        </dl>
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-[1.65fr_1fr]">
         <div className="flex flex-col gap-6">

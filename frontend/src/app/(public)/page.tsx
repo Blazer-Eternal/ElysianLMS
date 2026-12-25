@@ -5,7 +5,8 @@ import { StatsBand } from "@/features/landing/stats-band";
 import { FeaturedCourses } from "@/features/landing/featured-courses";
 import { CategoryIndex } from "@/features/landing/category-index";
 import { OutcomesSection } from "@/features/landing/outcomes";
-import { HeroMosaic } from "@/features/landing/hero-mosaic";
+import { HeroImages } from "@/features/landing/hero-images";
+import { Reveal } from "@/features/landing/reveal";
 import { TrustStrip } from "@/features/landing/trust-strip";
 import { InstructorSection } from "@/features/landing/instructors";
 import { TestimonialSection } from "@/features/landing/testimonials";
@@ -32,11 +33,12 @@ const STRUCTURED_DATA = {
 };
 
 /**
- * Landing page. Editorial composition: one strong headline, a mosaic of
- * live product data instead of screenshots, ruled sections instead of
- * card grids. No gradients, no decorative badges, no fade-on-scroll.
- * Data-backed sections (stats, catalog, instructors, reviews) render
- * live and remove themselves if the API is unavailable.
+ * Landing page. Editorial composition: one strong headline, the three
+ * hero photographs, ruled sections instead of card grids. Motion is
+ * restrained (staggered entrances, image unveils, a live counter) and
+ * collapses under prefers-reduced-motion. Data-backed sections (stats,
+ * catalog, instructors, reviews) render live and remove themselves if
+ * the API is unavailable.
  */
 export default function LandingPage() {
   return (
@@ -48,20 +50,22 @@ export default function LandingPage() {
 
       {/* ------------------------------- Hero ------------------------------- */}
       <section className="border-b border-line">
-        <div className="mx-auto grid w-full max-w-6xl gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1.08fr_1fr] lg:items-center lg:gap-20 lg:px-10 lg:py-24">
+        <div className="mx-auto grid w-full max-w-6xl gap-16 px-4 pt-16 pb-14 sm:px-6 lg:grid-cols-[1.02fr_1fr] lg:items-center lg:gap-20 lg:px-10 lg:pt-24 lg:pb-20">
           <div>
-            <h1 className="font-display text-[clamp(2.5rem,5.6vw,4.25rem)] leading-[1.04] font-semibold tracking-[-0.015em] text-ink">
+            <p className="rise rise-1 label pb-5">Structured learning, honestly measured</p>
+
+            <h1 className="rise rise-1 font-display text-[clamp(2.5rem,5.6vw,4.25rem)] leading-[1.04] font-semibold tracking-[-0.015em] text-ink">
               A calm place to learn things properly.
             </h1>
 
-            <p className="mt-6 max-w-xl text-lg leading-8 text-ink-muted">
+            <p className="rise rise-2 mt-6 max-w-xl text-lg leading-8 text-ink-muted">
               Elysian keeps online courses honest: sections that build in
               order, quizzes scored on the server, progress you can measure,
               and reviews written only by students who actually finished the
               course.
             </p>
 
-            <div className="mt-9 flex flex-wrap gap-3">
+            <div className="rise rise-3 mt-9 flex flex-wrap gap-3">
               <ButtonLink href="/register" size="lg" iconEnd="arrow-right">
                 Create your account
               </ButtonLink>
@@ -70,13 +74,27 @@ export default function LandingPage() {
               </ButtonLink>
             </div>
 
-            <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
+            <p className="rise rise-4 mt-7 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
               Free courses open instantly · No card required
             </p>
           </div>
 
-          {/* Live product fragments: newest course, real counters, a verified review */}
-          <HeroMosaic />
+          {/* Three photographs: main frame, breathing accent, live counter */}
+          <HeroImages />
+        </div>
+
+        {/* Wide band photograph closing the hero */}
+        <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6 lg:px-10 lg:pb-20">
+          <figure className="img-breathe overflow-hidden rounded-card border border-line bg-surface-muted">
+            <img
+              src="/hero3.webp"
+              alt="A learning path laid out across the Elysian catalog"
+              width={800}
+              height={225}
+              className="block h-auto w-full object-cover"
+              loading="lazy"
+            />
+          </figure>
         </div>
       </section>
 
@@ -94,13 +112,17 @@ export default function LandingPage() {
             ["Verified reviews", "Only enrolled students can review, one review per course."],
             ["eSewa & Khalti", "Paid courses confirm through a reconciliation queue."],
             ["Instructors and TAs", "Co-teachers and assistants share a course workspace."],
-          ].map(([title, text]) => (
-            <div key={title} className="px-0 py-6 md:px-6 md:first:pl-0 md:last:pr-0">
+          ].map(([title, text], index) => (
+            <Reveal
+              key={title}
+              delay={index * 90}
+              className="px-0 py-6 md:px-6 md:first:pl-0 md:last:pr-0"
+            >
               <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-pine">
                 {title}
               </p>
               <p className="mt-2 text-sm leading-6 text-ink-muted">{text}</p>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -147,8 +169,8 @@ export default function LandingPage() {
                 "Review what you took",
                 "Finished a course? Leave a rating and a comment. Reviews are tied to real enrollments, so the average on a course page means something.",
               ],
-            ].map(([index, title, text]) => (
-              <li key={index} className="rule-top mt-8 first:mt-0">
+            ].map(([index, title, text], step) => (
+              <Reveal as="li" key={index} delay={step * 70} className="rule-top mt-8 first:mt-0">
                 <div className="grid gap-x-6 gap-y-2 sm:grid-cols-[3rem_1fr]">
                   <span className="font-mono text-sm text-pine">{index}</span>
                   <div>
@@ -156,7 +178,7 @@ export default function LandingPage() {
                     <p className="mt-2 max-w-xl text-[15px] leading-7 text-ink-muted">{text}</p>
                   </div>
                 </div>
-              </li>
+              </Reveal>
             ))}
           </ol>
         </div>
@@ -168,7 +190,7 @@ export default function LandingPage() {
       {/* ------------------------------ Two sides ----------------------------- */}
       <section className="border-b border-line">
         <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-10 lg:py-24">
-          <div>
+          <Reveal delay={0}>
             <p className="label pb-4">For learners</p>
             <h2 className="font-display text-[1.9rem] leading-tight font-semibold text-ink">
               Know exactly how far you are.
@@ -190,9 +212,9 @@ export default function LandingPage() {
                 </li>
               ))}
             </ul>
-          </div>
+          </Reveal>
 
-          <div>
+          <Reveal delay={120}>
             <p className="label pb-4">For teachers</p>
             <h2 className="font-display text-[1.9rem] leading-tight font-semibold text-ink">
               A builder that stays out of the way.
@@ -214,7 +236,7 @@ export default function LandingPage() {
                 </li>
               ))}
             </ul>
-          </div>
+          </Reveal>
         </div>
       </section>
 

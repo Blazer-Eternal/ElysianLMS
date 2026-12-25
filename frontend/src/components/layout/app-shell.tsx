@@ -43,34 +43,36 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
         <div key={section.label}>
           <p className="label px-3 pb-2">{section.label}</p>
           <ul className="flex flex-col gap-0.5">
-            {section.items.map((item) => {
-              const active =
-                pathname === item.href || pathname.startsWith(`${item.href}/`);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    onClick={onNavigate}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "relative flex items-center gap-3 rounded-(--radius-control) px-3 py-2 text-sm transition-colors",
-                      active
-                        ? "bg-pine-soft font-medium text-pine"
-                        : "text-ink-muted hover:bg-surface-muted hover:text-ink"
-                    )}
-                  >
-                    {active ? (
-                      <span
-                        aria-hidden
-                        className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-pine"
-                      />
-                    ) : null}
-                    <Icon name={item.icon} size={17} />
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
+            {section.items
+              .filter((item) => !item.roles || (user ? item.roles.includes(user.role) : false))
+              .map((item) => {
+                const active =
+                  pathname === item.href || pathname.startsWith(`${item.href}/`);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={onNavigate}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "relative flex items-center gap-3 rounded-(--radius-control) px-3 py-2 text-sm transition-colors",
+                        active
+                          ? "bg-pine-soft font-medium text-pine"
+                          : "text-ink-muted hover:bg-surface-muted hover:text-ink"
+                      )}
+                    >
+                      {active ? (
+                        <span
+                          aria-hidden
+                          className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-pine"
+                        />
+                      ) : null}
+                      <Icon name={item.icon} size={17} />
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
           </ul>
         </div>
       ))}

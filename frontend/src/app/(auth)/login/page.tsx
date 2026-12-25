@@ -62,7 +62,7 @@ function LoginInner() {
   const searchParams = useSearchParams();
   const [alert, setAlert] = useState("");
 
-  const nextPath = safeInternalPath(searchParams.get("next")) ?? "/dashboard";
+  const explicitNext = safeInternalPath(searchParams.get("next"));
   const registered = searchParams.get("registered") === "1";
   const reset = searchParams.get("reset") === "1";
 
@@ -79,8 +79,12 @@ function LoginInner() {
   const onSubmit = handleSubmit(async (values) => {
     setAlert("");
     try {
-      await login(values.email, values.password);
-      router.replace(nextPath);
+      const session = await login(values.email, values.password);
+      // No explicit destination: students get their own desk, everyone
+      // else goes to the role dashboard.
+      router.replace(
+        explicitNext ?? (session.user.role === "student" ? "/home" : "/dashboard")
+      );
     } catch (error) {
       const field = applyLoginError(error, setAlert);
       if (field) setError(field, { message: "Check this field" });

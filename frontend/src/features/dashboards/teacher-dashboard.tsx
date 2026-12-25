@@ -8,9 +8,7 @@ import { useTeacherDashboard } from "@/features/dashboards/queries";
 import {
   DashboardError,
   DashboardSkeleton,
-  StatStrip,
 } from "@/features/dashboards/dashboard-bits";
-import { PageHeader } from "@/components/layout/page";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
@@ -22,10 +20,19 @@ import { timeAgo } from "@/lib/utils";
 import { COURSE_STATUS_TONE } from "@/constants/status";
 import type { ApiEnvelope } from "@/types/api";
 import type { CourseStatus } from "@/types/course";
-import type { TeacherCourse } from "@/types/dashboard";
+import type { TeacherCourse, TeacherDashboard } from "@/types/dashboard";
 
 /** Ring palette for the enrollment donut; cycles through design tokens. */
 const RING_COLORS = ["var(--pine)", "var(--amber)", "var(--clay)", "var(--pine-deep)", "var(--line-strong)"];
+
+/** The five course states, in pipeline order, each with its own tone. */
+const PIPELINE_STATES: Array<{ key: keyof TeacherDashboard["summary"]; label: string; color: string }> = [
+  { key: "published", label: "Published", color: "var(--pine)" },
+  { key: "pending", label: "In review", color: "var(--amber)" },
+  { key: "draft", label: "Draft", color: "var(--line-strong)" },
+  { key: "rejected", label: "Rejected", color: "var(--clay)" },
+  { key: "archived", label: "Archived", color: "var(--ink-muted)" },
+];
 
 export function TeacherDashboard() {
   const { user } = useAuth();
@@ -64,34 +71,31 @@ export function TeacherDashboard() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader
-        eyebrow="Teaching"
-        title={`Your courses, ${firstName}`}
-        description="Owned and staffed courses, enrollment movement, and where students lose points."
-        actions={
-          canCreate ? (
-            <Button
-              iconStart="plus"
-              loading={createCourse.isPending}
-              onClick={() => createCourse.mutate()}
-            >
-              New course
-            </Button>
-          ) : undefined
-        }
-      />
+      {/* Studio header: action-first, no shared page-head component */}
+      <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+        <div className="min-w-0">
+          <p className="label pb-2.5">Teaching studio</p>
+          <h1 className="font-display text-3xl font-semibold text-ink sm:text-[2.35rem]">
+            Your courses, {firstName}
+          </h1>
+          <p className="mt-2 max-w-xl text-[15px] leading-6 text-ink-muted">
+            Outline, publish and staff your courses, then watch where students
+            lose points.
+          </p>
+        </div>
+        {canCreate ? (
+          <Button
+            iconStart="plus"
+            loading={createCourse.isPending}
+            onClick={() => createCourse.mutate()}
+          >
+            New course
+          </Button>
+        ) : null}
+      </header>
 
-      <StatStrip
-        className="lg:grid-cols-6"
-        items={[
-          { label: "Courses", value: data.summary.totalCourses },
-          { label: "Published", value: data.summary.published },
-          { label: "In review", value: data.summary.pending },
-          { label: "Students", value: data.summary.totalStudents },
-          { label: "Enrollments", value: data.summary.totalEnrollments },
-          { label: "Lessons", value: data.summary.totalLessons },
-        ]}
-      />
+      {/* Production pipeline: every course state on one track */}
+      <StatusPipeline summary={data.summary} />
 
       {/* Analytics row: enrollment donut + quiz pass rates */}
       <div className="grid gap-6 md:grid-cols-2">
@@ -325,6 +329,86 @@ export function TeacherDashboard() {
         </div>
       </div>
     </div>
+  );
+}
+
+/* --------------------------- status pipeline ---------------------------- */
+
+/**
+ * One track showing where every managed course sits, from draft to
+ * published, with the cohort numbers underneath. Replaces the generic
+ * stat strip: this is the teacher's actual production line.
+ */
+function StatusPipeline({ summary }: { summary: TeacherDashboard["summary"] }) {
+  const total = summary.totalCourses;
+
+  if (total === 0) {
+    return (
+      <div className="rounded-card border border-dashed border-line-strong px-5 py-6 text-sm text-ink-muted">
+        No courses yet. Create one, add sections and lessons, then submit it
+        for review.
+      </div>
+    );
+  }
+
+  return (
+    <section className="rounded-card border border-line bg-surface px-5 py-5 sm:px-6">
+      <div className="flex items-baseline justify-between gap-4 pb-3.5">
+        <p className="label">Production pipeline</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-muted">
+          {summary.totalCourses} {summary.totalCourses === 1 ? "course" : "courses"}
+        </p>
+      </div>
+
+      {/* Segmented track */}
+      <div
+        role="img"
+        aria-label={PIPELINE_STATES.map((state) => `${state.label}: ${summary[state.key]}`).join(", ")}
+        className="flex h-2.5 w-full gap-px overflow-hidden rounded-full bg-surface-muted"
+      >
+        {PIPELINE_STATES.filter((state) => summary[state.key] > 0).map((state) => (
+          <div
+            key={state.key}
+            className="h-full first:rounded-l-full last:rounded-r-full"
+            style={{
+              width: `${(summary[state.key] / total) * 100}%`,
+              background: state.color,
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Legend with counts */}
+      <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2.5">
+        {PIPELINE_STATES.map((state) => (
+          <li key={state.key} className="flex items-center gap-2">
+            <span
+              aria-hidden
+              className="size-2.5 shrink-0 rounded-full"
+              style={{ background: state.color }}
+            />
+            <span className="text-[13px] text-ink-muted">{state.label}</span>
+            <span className="font-mono text-[13px] tabular-nums text-ink">
+              {summary[state.key]}
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      {/* Cohort numbers under the line */}
+      <dl className="mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-line bg-line">
+        {[
+          ["Students", summary.totalStudents],
+          ["Enrollments", summary.totalEnrollments],
+          ["Lessons", summary.totalLessons],
+        ].map(([label, value]) => (
+          <div key={String(label)} className="bg-surface px-4 py-3">
+            <dd className="font-mono text-lg leading-none tabular-nums text-ink">{value}</dd>
+            <dt className="label pt-2">{label}</dt>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 

@@ -11,6 +11,8 @@ export interface NavItem {
   label: string;
   href: string;
   icon: IconName;
+  /** `undefined` = every signed-in user. */
+  roles?: Role[];
 }
 
 export interface NavSection {
@@ -24,6 +26,7 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     label: "Learn",
     items: [
+      { label: "Home", href: "/home", icon: "home", roles: ["student"] },
       { label: "Dashboard", href: "/dashboard", icon: "chart" },
       { label: "My learning", href: "/my-learning", icon: "cap" },
       { label: "Certificates", href: "/certificates", icon: "trophy" },
