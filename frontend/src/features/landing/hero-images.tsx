@@ -39,17 +39,20 @@ export function HeroImages() {
         />
       </figure>
 
-      {/* Accent picture, overlapping the lower edge */}
-      <figure className="float-soft unveil unveil-2 absolute -bottom-7 left-4 w-36 overflow-hidden rounded-card border-4 border-paper shadow-[0_18px_40px_-24px_rgba(27,27,23,0.6)] sm:w-44 sm:-bottom-9 lg:-left-2">
-        <img
-          src="/hero2.webp"
-          alt=""
-          aria-hidden
-          width={347}
-          height={262}
-          className="block aspect-[347/262] w-full object-cover"
-        />
-      </figure>
+      {/* Accent picture, overlapping the lower edge. Unveil lives on the
+          wrapper and the float on the figure: one animation per element. */}
+      <div className="unveil unveil-2 absolute -bottom-7 left-4 sm:-bottom-9 lg:-left-2">
+        <figure className="float-soft w-36 overflow-hidden rounded-card border-4 border-paper shadow-[0_18px_40px_-24px_rgba(27,27,23,0.6)] sm:w-44">
+          <img
+            src="/hero2.webp"
+            alt=""
+            aria-hidden
+            width={347}
+            height={262}
+            className="block aspect-[347/262] w-full object-cover"
+          />
+        </figure>
+      </div>
 
       {/* Live counter pill */}
       {platformStats ? (

@@ -1,7 +1,8 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useStudentDashboard } from "@/features/dashboards/queries";
 import { useNotifications } from "@/features/notifications/queries";
@@ -40,10 +41,16 @@ function todayNow(): string {
  */
 export function StudentHome() {
   const { user } = useAuth();
+  const router = useRouter();
   const dashboard = useStudentDashboard();
   const notifications = useNotifications(1, 4);
   const certificates = useMyCertificates();
   const bookmarks = useBookmarks();
+
+  // The desk belongs to students; teachers and admins get their console.
+  useEffect(() => {
+    if (user && user.role !== "student") router.replace("/dashboard");
+  }, [user, router]);
 
   // Time-of-day values read as an external store: the server snapshot is
   // empty, the real greeting lands right after hydration, and there is
@@ -72,6 +79,8 @@ export function StudentHome() {
       : inProgress.length > 0 || completed > 0
         ? `${inProgress.length} ${inProgress.length === 1 ? "course" : "courses"} underway · ${completed} finished · ${data.summary.averageProgress}% average progress`
         : "Your desk is set up. Pick a course and the progress lands here.";
+
+  if (user && user.role !== "student") return null;
 
   return (
     <div className="flex flex-col gap-7">
