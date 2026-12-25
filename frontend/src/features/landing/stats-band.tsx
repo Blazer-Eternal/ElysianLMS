@@ -28,11 +28,6 @@ function CountUp({ value }: { value: number }) {
     const element = ref.current;
     if (!element) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setDisplay(value);
-      return;
-    }
-
     let frame = 0;
     let started = false;
 
@@ -41,6 +36,12 @@ function CountUp({ value }: { value: number }) {
         if (started || !entries.some((entry) => entry.isIntersecting)) return;
         started = true;
         observer.disconnect();
+
+        // Reduced motion: land on the real number without the ramp.
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          setDisplay(value);
+          return;
+        }
 
         const start = performance.now();
         const duration = 1100;

@@ -65,8 +65,12 @@ export function Navbar() {
           </Link>
           <ThemeToggle className="hidden md:inline-flex" />
           {user ? (
-            <ButtonLink href="/dashboard" size="sm" iconEnd="arrow-right">
-              Dashboard
+            <ButtonLink
+              href={user.role === "student" ? "/home" : "/dashboard"}
+              size="sm"
+              iconEnd="arrow-right"
+            >
+              {user.role === "student" ? "Home" : "Dashboard"}
             </ButtonLink>
           ) : status === "loading" ? (
             <span className="h-9 w-32 animate-pulse rounded-(--radius-control) bg-surface-muted" />

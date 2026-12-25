@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useStudentDashboard } from "@/features/dashboards/queries";
@@ -11,6 +11,25 @@ import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { ProgressBar, Skeleton } from "@/components/ui/primitives";
 import { timeAgo } from "@/lib/utils";
+
+/** The clock never pushes changes; the value is read during render. */
+const subscribeClock = () => () => {};
+
+function greetingNow(): string {
+  const hour = new Date().getHours();
+  if (hour < 5) return "Still up";
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
+}
+
+function todayNow(): string {
+  return new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
+}
 
 /**
  * The student's own page after signing in: a personal desk, not the
@@ -26,24 +45,11 @@ export function StudentHome() {
   const certificates = useMyCertificates();
   const bookmarks = useBookmarks();
 
-  const [greeting, setGreeting] = useState("");
-  const [today, setToday] = useState("");
-
-  // Greeting and date are computed after hydration so the server render
-  // never disagrees with the browser about the time of day.
-  useEffect(() => {
-    const hour = new Date().getHours();
-    setGreeting(
-      hour < 5 ? "Still up" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"
-    );
-    setToday(
-      new Date().toLocaleDateString("en-US", {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-      })
-    );
-  }, []);
+  // Time-of-day values read as an external store: the server snapshot is
+  // empty, the real greeting lands right after hydration, and there is
+  // never a setState-in-effect or a hydration mismatch.
+  const greeting = useSyncExternalStore(subscribeClock, greetingNow, () => "");
+  const today = useSyncExternalStore(subscribeClock, todayNow, () => "");
 
   const firstName = user?.name.split(" ")[0] ?? "there";
   const data = dashboard.data;
