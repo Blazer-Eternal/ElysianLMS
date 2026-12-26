@@ -127,7 +127,7 @@ export interface FieldProps {
   finale: boolean;
   right?: ReactNode;
   onFocus: (id: FieldId) => void;
-  onBlur: () => void;
+  onBlur: (id: FieldId) => void;
   onChange: (id: FieldId, value: string) => void;
   onSubmit: () => void;
 }
@@ -156,7 +156,7 @@ export function Field({ id, label, value, type = "text", secret, autoComplete, e
         className="su-field__label"
         initial={false}
         animate={{
-          y: up ? -11 : 0,
+          y: up ? -16 : 0,
           scale: up ? 0.78 : 1,
           color: error ? "var(--bad)" : focused ? "var(--accent)" : "var(--ink-3)",
         }}
@@ -179,7 +179,7 @@ export function Field({ id, label, value, type = "text", secret, autoComplete, e
             spellCheck={false}
             className="su-field__input"
             onFocus={() => onFocus(id)}
-            onBlur={onBlur}
+            onBlur={() => onBlur(id)}
             onChange={(e) => onChange(id, e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
@@ -245,7 +245,7 @@ export function PrimaryButton({
 }) {
   const state = done ? "done" : busy ? "busy" : "idle";
   return (
-    <motion.button type={type} className="su-btn" data-state={state} onClick={onClick} whileTap={{ scale: 0.97 }} aria-busy={busy}>
+    <motion.button type={type} className="su-btn" data-state={state} onClick={onClick} whileTap={{ scale: 0.97 }} whileHover={{ y: -1 }} aria-busy={busy}>
       <AnimatePresence mode="popLayout" initial={false}>
         {state === "busy" ? (
           <motion.span key="busy" className="flex items-center gap-2" {...swap}>

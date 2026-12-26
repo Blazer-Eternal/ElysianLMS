@@ -29,17 +29,17 @@ export const POST_SPOTS: Record<"login" | "signup" | "done", PostSpot[]> = {
   signup: [
     { x: 96, y: 128, r: -10, s: 0.62 },
     { x: 486, y: 118, r: 9, s: 0.6 },
-    { x: 474, y: 606, r: -8, s: 0.6 },
-    { x: 100, y: 618, r: 7, s: 0.58 },
-    { x: 290, y: 650, r: 0, s: 0.5, o: 0 },
+    { x: 474, y: 655, r: -8, s: 0.6 },
+    { x: 100, y: 660, r: 7, s: 0.58 },
+    { x: 290, y: 690, r: 0, s: 0.5, o: 0 },
   ],
   // the panel is full width: the work fans out wide around the account card
   done: [
-    { x: -150, y: 200, r: -12, s: 0.74 },
-    { x: 720, y: 190, r: 11, s: 0.72 },
-    { x: 760, y: 520, r: -9, s: 0.7 },
-    { x: -190, y: 520, r: 8, s: 0.7 },
-    { x: 286, y: 790, r: 0, s: 0.6, o: 0 },
+    { x: 180, y: 180, r: -12, s: 0.74 },
+    { x: 990, y: 170, r: 11, s: 0.72 },
+    { x: 1020, y: 540, r: -9, s: 0.7 },
+    { x: 160, y: 550, r: 8, s: 0.7 },
+    { x: 586, y: 690, r: 0, s: 0.6, o: 0 },
   ],
 };
 export const POST_W = 210;

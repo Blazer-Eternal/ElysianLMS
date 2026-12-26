@@ -42,6 +42,38 @@ function postsTo(tl: gsap.core.Timeline, root: HTMLElement, layout: keyof typeof
   });
 }
 
+/** Snap the collage to a layout (mount, late-arriving catalog data). */
+export function placePosts(root: HTMLElement, layout: keyof typeof POST_SPOTS) {
+  qa(root, "[data-post]").forEach((el, i) => {
+    const s = POST_SPOTS[layout][i];
+    if (!s) return;
+    gsap.killTweensOf(el);
+    gsap.set(el, { xPercent: -50, yPercent: -50, x: s.x, y: s.y, rotation: s.r, scale: s.s, opacity: s.o ?? 1 });
+  });
+}
+
+/** Snap to the finale state — used when the stage mounts after the
+ * takeover has already happened (a breakpoint crossing mid-finale). */
+export function placeDone(root: HTMLElement) {
+  const panel = q(root, '[data-part="panel"]');
+  if (panel) {
+    gsap.killTweensOf(panel);
+    setPanel(panel, INSET + PANEL_FULL_W / 2, PANEL_FULL_W);
+  }
+  const set = (s: string, vars: gsap.TweenVars) => {
+    const els = qa(root, s);
+    if (!els.length) return;
+    gsap.killTweensOf(els);
+    gsap.set(els, vars);
+  };
+  set('[data-layer="login"]', { autoAlpha: 0, x: 0 });
+  set('[data-layer="signup"]', { autoAlpha: 0, x: 0 });
+  set('[data-layer="done"]', { autoAlpha: 1, y: 0 });
+  set('[data-part="card-wrap"]', { autoAlpha: 1, xPercent: -50, y: DONE_CARD.dy, scale: DONE_CARD.scale });
+  set('[data-part="confetti"] > span', { opacity: 0 });
+  placePosts(root, "done");
+}
+
 /** Snap everything to a mode (mount, restore, layout switch). */
 export function placePanel(root: HTMLElement, mode: Mode, full = false) {
   const panel = q(root, '[data-part="panel"]');
@@ -55,15 +87,13 @@ export function placePanel(root: HTMLElement, mode: Mode, full = false) {
     gsap.killTweensOf(els);
     gsap.set(els, vars);
   };
-  set('[data-layer="login"]', { opacity: mode === "login" ? 1 : 0, x: 0 });
-  set('[data-layer="signup"]', { opacity: mode === "signup" ? 1 : 0, x: 0 });
-  set('[data-layer="done"]', { opacity: 0, y: 0 });
-  set('[data-part="card-wrap"]', { opacity: mode === "signup" ? 1 : 0, y: 0, scale: 1 });
-  qa(root, "[data-post]").forEach((el, i) => {
-    const s = POST_SPOTS[mode][i];
-    gsap.killTweensOf(el);
-    gsap.set(el, { xPercent: -50, yPercent: -50, x: s.x, y: s.y, rotation: s.r, scale: s.s, opacity: s.o ?? 1 });
-  });
+  // autoAlpha, not opacity: hidden layers must leave the tab order and
+  // the accessibility tree (the done layer holds the finale buttons).
+  set('[data-layer="login"]', { autoAlpha: mode === "login" ? 1 : 0, x: 0 });
+  set('[data-layer="signup"]', { autoAlpha: mode === "signup" ? 1 : 0, x: 0 });
+  set('[data-layer="done"]', { autoAlpha: 0, y: 0 });
+  set('[data-part="card-wrap"]', { autoAlpha: mode === "signup" ? 1 : 0, xPercent: -50, y: 0, scale: 1 });
+  placePosts(root, mode);
   if (full) {
     set("[data-rise]", { opacity: 1, y: 0, x: 0 });
     set("[data-step]", { visibility: "hidden", opacity: 0, x: 0 });
@@ -74,15 +104,15 @@ export function placePanel(root: HTMLElement, mode: Mode, full = false) {
 }
 
 /** The page assembles: the visible form's rows and the panel's content rise in. */
-export function enterPage(root: HTMLElement, reduce: boolean) {
+export function enterPage(root: HTMLElement, mode: Mode, reduce: boolean) {
   const tl = gsap.timeline();
   if (reduce) return tl;
-  const form = qa(root, '[data-form="login"] [data-rise]');
-  const art = qa(root, '[data-layer="login"] [data-rise]');
+  const form = qa(root, `[data-form="${mode}"] [data-rise]`);
+  const art = qa(root, `[data-layer="${mode}"] [data-rise]`);
   tl.fromTo(form, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out", stagger: 0.045, immediateRender: true }, 0.02);
   tl.fromTo(art, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.06, immediateRender: true }, 0.08);
   qa(root, "[data-post]").forEach((el, i) => {
-    const s = POST_SPOTS.login[i];
+    const s = POST_SPOTS[mode][i];
     tl.fromTo(
       el,
       { opacity: 0, y: s.y + 46, rotation: s.r - 6 },
@@ -114,13 +144,13 @@ export function slidePanel(root: HTMLElement, to: Mode, reduce: boolean) {
     return tl;
   }
   // what the panel says: out with the motion, in from behind it
-  tl.to(q(root, `[data-layer="${from}"]`), { opacity: 0, x: -dir * 46, duration: 0.42, ease: "power2.in" }, 0.08);
-  tl.fromTo(q(root, `[data-layer="${to}"]`), { opacity: 0, x: dir * 46 }, { opacity: 1, x: 0, duration: 0.55, ease: "power3.out", immediateRender: false }, 0.5);
+  tl.to(q(root, `[data-layer="${from}"]`), { autoAlpha: 0, x: -dir * 46, duration: 0.42, ease: "power2.in" }, 0.08);
+  tl.fromTo(q(root, `[data-layer="${to}"]`), { autoAlpha: 0, x: dir * 46 }, { autoAlpha: 1, x: 0, duration: 0.55, ease: "power3.out", immediateRender: false }, 0.5);
   postsTo(tl, root, to, 0.04, 0.95);
   const card = q(root, '[data-part="card-wrap"]');
   if (card) {
-    if (to === "signup") tl.fromTo(card, { opacity: 0, y: 26, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "back.out(1.5)", immediateRender: false }, 0.55);
-    else tl.to(card, { opacity: 0, y: 18, scale: 0.94, duration: 0.3, ease: "power2.in" }, 0.05);
+    if (to === "signup") tl.fromTo(card, { autoAlpha: 0, y: 26, scale: 0.92 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.6, ease: "back.out(1.5)", immediateRender: false }, 0.55);
+    else tl.to(card, { autoAlpha: 0, y: 18, scale: 0.94, duration: 0.3, ease: "power2.in" }, 0.05);
   }
   // the uncovered form's rows rise as the panel leaves them
   const rows = qa(root, `[data-form="${to}"] [data-rise]`).filter((el) => !el.closest("[data-step]") || el.closest("[data-step]")?.getAttribute("data-step") === "details");
@@ -190,11 +220,11 @@ export function takeover(root: HTMLElement, { particles, reduce }: { particles: 
     },
     0
   );
-  tl.to(qa(root, '[data-layer="login"], [data-layer="signup"]'), { opacity: 0, duration: 0.3, ease: "power2.in" }, 0);
+  tl.to(qa(root, '[data-layer="login"], [data-layer="signup"]'), { autoAlpha: 0, duration: 0.3, ease: "power2.in" }, 0);
   const card = q(root, '[data-part="card-wrap"]');
-  if (card) tl.to(card, { opacity: 1, y: DONE_CARD.dy, scale: DONE_CARD.scale, duration: reduce ? 0.01 : 0.85, ease: "power3.inOut" }, 0.1);
+  if (card) tl.to(card, { autoAlpha: 1, y: DONE_CARD.dy, scale: DONE_CARD.scale, duration: reduce ? 0.01 : 0.85, ease: "power3.inOut" }, 0.1);
   const done = q(root, '[data-layer="done"]');
-  if (done) tl.to(done, { opacity: 1, duration: 0.4, ease: "power2.out" }, reduce ? 0 : 0.55);
+  if (done) tl.to(done, { autoAlpha: 1, duration: 0.4, ease: "power2.out" }, reduce ? 0 : 0.55);
   if (done && !reduce) tl.fromTo(qa(done, "[data-rise]"), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out", stagger: 0.08, immediateRender: false }, 0.6);
   if (reduce) return tl;
   postsTo(tl, root, "done", 0.08, 1.0);

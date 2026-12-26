@@ -6,3 +6,6 @@ export const spring = {
   morph: { type: "spring", visualDuration: 0.5, bounce: 0.18 },
   gentle: { type: "spring", visualDuration: 0.7, bounce: 0.08 },
 } as const;
+
+/** One light confetti palette — paper, amber, clay, pine. Never neon. */
+export const CONFETTI = ["#faf8f3", "#d9a94f", "#e08b6d", "#8fc3a8", "#f6eedd", "#9a6b16", "#ffffff"];
