@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { StatsBand } from "@/features/landing/stats-band";
 import { FeaturedCourses } from "@/features/landing/featured-courses";
 import { CategoryIndex } from "@/features/landing/category-index";
 import { OutcomesSection } from "@/features/landing/outcomes";
-import { HeroImages } from "@/features/landing/hero-images";
+import { HeroPhotos } from "@/features/landing/hero-images";
 import { Reveal } from "@/features/landing/reveal";
-import { TrustStrip } from "@/features/landing/trust-strip";
 import { InstructorSection } from "@/features/landing/instructors";
 import { TestimonialSection } from "@/features/landing/testimonials";
 import { PricingSection } from "@/features/landing/pricing";
@@ -33,11 +31,12 @@ const STRUCTURED_DATA = {
 };
 
 /**
- * Landing page. Editorial composition: one strong headline, the three
- * hero photographs, ruled sections instead of card grids. Motion is
- * restrained (staggered entrances, image unveils, a live counter) and
- * collapses under prefers-reduced-motion. Data-backed sections (stats,
- * catalog, instructors, reviews) render live and remove themselves if
+ * Landing page. A dramatic full-bleed hero: the study photograph is the
+ * stage, the headline sits on top of it, and the framed prints pop
+ * forward with real depth. Below, editorial ruled sections instead of
+ * card grids. Motion is restrained (staggered entrances, image unveils)
+ * and collapses under prefers-reduced-motion. Data-backed sections
+ * (catalog, instructors, reviews) render live and remove themselves if
  * the API is unavailable.
  */
 export default function LandingPage() {
@@ -49,81 +48,72 @@ export default function LandingPage() {
       />
 
       {/* ------------------------------- Hero ------------------------------- */}
+      {/* Full-bleed stage: photograph behind everything, headline on top
+          of it, framed prints popping forward in front of the headline,
+          supporting copy and CTAs below the images. */}
       <section className="border-b border-line">
-        <div className="mx-auto grid w-full max-w-6xl gap-16 px-4 pt-16 pb-14 sm:px-6 lg:grid-cols-[1.02fr_1fr] lg:items-center lg:gap-20 lg:px-10 lg:pt-24 lg:pb-20">
-          <div>
-            <p className="rise rise-1 label pb-5">Structured learning, honestly measured</p>
+        <div className="relative isolate overflow-hidden">
+          <img
+            src="/hero1.webp"
+            alt=""
+            aria-hidden="true"
+            width={860}
+            height={573}
+            className="absolute inset-0 h-full w-full object-cover"
+            fetchPriority="high"
+          />
+          {/* Flat tint for legibility: one solid wash, never a gradient */}
+          <div className="absolute inset-0 bg-[#131410]/60" aria-hidden="true" />
 
-            <h1 className="rise rise-1 font-display text-[clamp(2.5rem,5.6vw,4.25rem)] leading-[1.04] font-semibold tracking-[-0.015em] text-ink">
-              A calm place to learn things properly.
-            </h1>
+          <div className="relative mx-auto grid w-full max-w-6xl gap-10 px-4 pt-16 pb-16 sm:px-6 lg:min-h-[86vh] lg:grid-cols-[1.06fr_0.94fr] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:px-10 lg:pt-24 lg:pb-24">
+            {/* Headline over the photograph */}
+            <div className="relative z-10 lg:col-start-1 lg:row-start-1">
+              <p className="rise rise-1 label pb-5 text-[#faf8f3]/70">
+                Structured learning, honestly measured
+              </p>
 
-            <p className="rise rise-2 mt-6 max-w-xl text-lg leading-8 text-ink-muted">
-              Elysian keeps online courses honest: sections that build in
-              order, quizzes scored on the server, progress you can measure,
-              and reviews written only by students who actually finished the
-              course.
-            </p>
-
-            <div className="rise rise-3 mt-9 flex flex-wrap gap-3">
-              <ButtonLink href="/register" size="lg" iconEnd="arrow-right">
-                Create your account
-              </ButtonLink>
-              <ButtonLink href="/courses" size="lg" variant="secondary">
-                Browse the catalog
-              </ButtonLink>
+              <h1 className="rise rise-1 max-w-[13ch] font-display text-[clamp(2.5rem,6vw,5rem)] leading-[1.03] font-semibold tracking-[-0.02em] text-[#faf8f3] [text-shadow:0_2px_28px_rgba(0,0,0,0.45)]">
+                A calm place to learn things properly.
+              </h1>
             </div>
 
-            <p className="rise rise-4 mt-7 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
-              Free courses open instantly · No card required
-            </p>
-          </div>
+            {/* The three photographs: framed prints that stand out in
+                front of the headline (z above it), copy sits below */}
+            <HeroPhotos />
 
-          {/* Three photographs: main frame, breathing accent, live counter */}
-          <HeroImages />
-        </div>
-
-        {/* Wide band photograph closing the hero */}
-        <div className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6 lg:px-10 lg:pb-20">
-          <figure className="img-breathe overflow-hidden rounded-card border border-line bg-surface-muted">
-            <img
-              src="/hero3.webp"
-              alt="Inside the Elysian learning experience"
-              width={800}
-              height={225}
-              className="block h-auto w-full object-cover"
-              loading="lazy"
-            />
-          </figure>
-        </div>
-      </section>
-
-      {/* ------------------------ Live platform stats ----------------------- */}
-      <StatsBand />
-
-      {/* --------------------------- Trust strip --------------------------- */}
-      <TrustStrip />
-
-      {/* --------------------------- Capability band -------------------------- */}
-      <section className="border-b border-line bg-surface">
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-2 divide-line px-4 sm:px-6 md:grid-cols-4 md:divide-x lg:px-10">
-          {[
-            ["Scored server-side", "Correct answers never leave the server before submission."],
-            ["Verified reviews", "Only enrolled students can review, one review per course."],
-            ["eSewa & Khalti", "Paid courses confirm through a reconciliation queue."],
-            ["Instructors and TAs", "Co-teachers and assistants share a course workspace."],
-          ].map(([title, text], index) => (
-            <Reveal
-              key={title}
-              delay={index * 90}
-              className="px-0 py-6 md:px-6 md:first:pl-0 md:last:pr-0"
-            >
-              <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-pine">
-                {title}
+            {/* Copy below the images */}
+            <div className="relative z-10 flex flex-col items-start lg:col-start-1 lg:row-start-2 lg:justify-end">
+              <p className="rise rise-2 max-w-xl text-lg leading-8 text-[#faf8f3]/85">
+                Elysian keeps online courses honest: sections that build in
+                order, quizzes scored on the server, progress you can measure,
+                and reviews written only by students who actually finished the
+                course.
               </p>
-              <p className="mt-2 text-sm leading-6 text-ink-muted">{text}</p>
-            </Reveal>
-          ))}
+
+              <div className="rise rise-3 mt-8 flex flex-wrap gap-3">
+                <ButtonLink
+                  href="/register"
+                  size="lg"
+                  iconEnd="arrow-right"
+                  className="border-paper bg-paper text-pine hover:border-white hover:bg-white"
+                >
+                  Create your account
+                </ButtonLink>
+                <ButtonLink
+                  href="/courses"
+                  size="lg"
+                  variant="quiet"
+                  className="border-paper/40 text-paper hover:border-paper hover:bg-white/10 hover:text-paper"
+                >
+                  Browse the catalog
+                </ButtonLink>
+              </div>
+
+              <p className="rise rise-4 mt-7 font-mono text-[11px] uppercase tracking-[0.14em] text-[#faf8f3]/60">
+                Free courses open instantly · No card required
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
