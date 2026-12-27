@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getData } from "@/lib/api-client";
 import type {
   AdminDashboard,
+  AdminRange,
   StudentDashboard,
   TeacherDashboard,
 } from "@/types/dashboard";
@@ -25,10 +26,12 @@ export function useTeacherDashboard() {
   });
 }
 
-export function useAdminDashboard() {
+/** Range lives in the key so switching windows refetches, not repaints. */
+export function useAdminDashboard(range: AdminRange = "30d") {
   return useQuery({
-    queryKey: ["dashboard", "admin"],
-    queryFn: () => getData<AdminDashboard>({ method: "GET", url: "/dashboard/admin" }),
+    queryKey: ["dashboard", "admin", range],
+    queryFn: () =>
+      getData<AdminDashboard>({ method: "GET", url: `/dashboard/admin?range=${range}` }),
   });
 }
 

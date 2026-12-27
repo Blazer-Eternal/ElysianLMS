@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/features/auth/auth-provider";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { UserMenu } from "@/components/layout/user-menu";
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
@@ -65,13 +66,7 @@ export function Navbar() {
           </Link>
           <ThemeToggle className="hidden md:inline-flex" />
           {user ? (
-            <ButtonLink
-              href={user.role === "student" ? "/home" : "/dashboard"}
-              size="sm"
-              iconEnd="arrow-right"
-            >
-              {user.role === "student" ? "Home" : "Dashboard"}
-            </ButtonLink>
+            <UserMenu />
           ) : status === "loading" ? (
             <span className="h-9 w-32 animate-pulse rounded-(--radius-control) bg-surface-muted" />
           ) : (

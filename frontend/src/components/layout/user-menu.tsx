@@ -11,8 +11,23 @@ import { cn, initialsOf } from "@/lib/utils";
  * Signed-in identity block. Click opens a menu (profile, settings, sign
  * out); Escape and outside clicks close it. The monogram avatar is drawn
  * from the name, so no image hosting is needed.
+ *
+ * `placement` keeps the menu on-screen: the navbar opens it below, the
+ * sidebar footer opens it above (the footer sits at the viewport edge),
+ * and the collapsed rail opens it to the right of the avatar.
  */
-export function UserMenu({ compact = false }: { compact?: boolean }) {
+export function UserMenu({
+  compact = false,
+  iconOnly = false,
+  placement = "bottom",
+  align = "end",
+}: {
+  compact?: boolean;
+  /** Avatar only, for the collapsed icon rail. */
+  iconOnly?: boolean;
+  placement?: "bottom" | "top";
+  align?: "start" | "end";
+}) {
   const { user, logout } = useAuth();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -57,7 +72,7 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
         )}
       >
         <Monogram name={user.name} />
-        {!compact ? (
+        {!compact && !iconOnly ? (
           <span className="hidden text-left leading-tight sm:block">
             <span className="block max-w-32 truncate text-sm font-medium text-ink">
               {user.name}
@@ -67,20 +82,35 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
             </span>
           </span>
         ) : null}
-        <Icon name="chevron-down" size={14} className="text-ink-muted" />
+        {iconOnly ? null : (
+          <Icon name="chevron-down" size={14} className="text-ink-muted" />
+        )}
       </button>
 
       {open ? (
         <div
           role="menu"
           aria-label="Account menu"
-          className="absolute right-0 top-[calc(100%+6px)] z-40 w-56 rounded-card border border-line bg-surface p-1.5 shadow-[0_12px_32px_rgba(27,27,23,0.14)]"
+          className={cn(
+            "absolute z-40 w-56 rounded-card border border-line bg-surface p-1.5 shadow-[0_12px_32px_rgba(27,27,23,0.14)]",
+            placement === "top"
+              ? "bottom-[calc(100%+6px)]"
+              : "top-[calc(100%+6px)]",
+            align === "start" ? "left-0" : "right-0"
+          )}
         >
           <div className="border-b border-line px-3 py-2.5">
             <p className="truncate text-sm font-medium text-ink">{user.name}</p>
             <p className="truncate text-[13px] text-ink-muted">{user.email}</p>
           </div>
 
+          <MenuLink
+            href={user.role === "student" ? "/home" : "/dashboard"}
+            onNavigate={() => setOpen(false)}
+            icon="chart"
+          >
+            Dashboard
+          </MenuLink>
           <MenuLink href="/profile" onNavigate={() => setOpen(false)} icon="user">
             Profile
           </MenuLink>
@@ -110,7 +140,7 @@ function MenuLink({
   children,
 }: {
   href: string;
-  icon: "user" | "sliders";
+  icon: "user" | "sliders" | "chart";
   onNavigate: () => void;
   children: React.ReactNode;
 }) {

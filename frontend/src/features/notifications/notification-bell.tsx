@@ -26,7 +26,14 @@ const TYPE_ICONS: Record<NotificationType, IconName> = {
  * Outside click and Escape dismiss it; opening never steals focus from
  * the page (it is a disclosure, not a dialog).
  */
-export function NotificationBell({ variant = "icon" }: { variant?: "icon" | "row" }) {
+export function NotificationBell({
+  variant = "icon",
+  align = "end",
+}: {
+  variant?: "icon" | "row";
+  /** Horizontal anchor for the dropdown (icon variant only). */
+  align?: "start" | "end";
+}) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -114,7 +121,7 @@ export function NotificationBell({ variant = "icon" }: { variant?: "icon" | "row
             "absolute z-40 overflow-hidden rounded-card border border-line bg-surface shadow-[0_8px_24px_rgba(27,27,23,0.12)] " +
             (variant === "row"
               ? "left-0 top-11 w-[21rem] max-w-[85vw]"
-              : "right-0 top-11 w-80 max-w-[85vw]")
+              : `${align === "start" ? "left-0" : "right-0"} top-11 w-80 max-w-[85vw]`)
           }
         >
           <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">

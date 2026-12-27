@@ -243,39 +243,11 @@ export default function LandingPage() {
       <FaqSection />
 
       {/* -------------------------------- CTA -------------------------------- */}
-      <section>
-        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
-          <div className="rounded-card bg-pine px-6 py-12 sm:px-12 lg:py-16">
-            <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end">
-              <div className="max-w-2xl">
-                <h2 className="font-display text-[2rem] leading-tight font-semibold text-paper sm:text-[2.6rem]">
-                  Pick a course. Start today.
-                </h2>
-                <p className="mt-4 max-w-xl text-[15px] leading-7 text-paper/85">
-                  Create an account in a minute, or browse the catalog first.
-                  Free courses are open the moment you enroll.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <ButtonLink
-                  href="/register"
-                  size="lg"
-                  variant="secondary"
-                  className="border-paper bg-paper text-pine hover:border-white hover:bg-white"
-                >
-                  Create account
-                </ButtonLink>
-                <ButtonLink
-                  href="/courses"
-                  size="lg"
-                  variant="quiet"
-                  className="border-paper/40 text-paper hover:border-paper hover:bg-pine-deep hover:text-paper"
-                >
-                  Browse catalog
-                </ButtonLink>
-              </div>
-            </div>
-          </div>
+      <section className="border-t border-line">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-center px-4 py-10 sm:px-6 lg:px-10">
+          <ButtonLink href="/register" size="lg" iconEnd="arrow-right">
+            Pick a course. Start today.
+          </ButtonLink>
         </div>
       </section>
     </>

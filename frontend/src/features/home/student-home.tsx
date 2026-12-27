@@ -1,17 +1,36 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useStudentDashboard } from "@/features/dashboards/queries";
-import { useNotifications } from "@/features/notifications/queries";
 import { useMyCertificates } from "@/features/certificates/queries";
-import { useBookmarks } from "@/features/learn/lesson-tool-queries";
+import { BarChart } from "@/features/dashboards/charts";
+import {
+  activityBars,
+  bucketByDay,
+  currentStreak,
+  hoursLabel,
+  type ActivityRange,
+} from "@/features/dashboards/study-metrics";
+import {
+  AchievementsPanel,
+  NotificationsPanel,
+  RecommendedPanel,
+  SavedPanel,
+  SubjectsPanel,
+} from "@/features/home/home-panels";
+import CountUp from "@/components/bits/count-up";
+import Magnet from "@/components/bits/magnet";
+import RubberSegment from "@/components/bits/rubber-segment";
+import SplitText from "@/components/bits/split-text";
 import { ButtonLink } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
-import { ProgressBar, Skeleton } from "@/components/ui/primitives";
-import { timeAgo } from "@/lib/utils";
+import { Icon, type IconName } from "@/components/ui/icon";
+import { EmptyState, ProgressBar, Skeleton } from "@/components/ui/primitives";
+import { Thumb } from "@/components/ui/thumb";
+import { cn, timeAgo } from "@/lib/utils";
+import type { UpcomingActivity } from "@/types/dashboard";
 
 /** The clock never pushes changes; the value is read during render. */
 const subscribeClock = () => () => {};
@@ -32,20 +51,25 @@ function todayNow(): string {
   });
 }
 
+const UPCOMING_ICON: Record<UpcomingActivity["kind"], IconName> = {
+  quiz: "target",
+  order: "clock",
+  review: "pencil",
+  course: "book",
+  notification: "bell",
+};
+
 /**
- * The student's own page after signing in: a personal desk, not the
- * analytics dashboard and not the marketing landing page. It answers
- * three questions only: where did I leave off, what arrived for me,
- * and what have I earned. Notifications, certificates and bookmarks
- * surface here straight from their endpoints.
+ * The student's personal learning environment. It answers three questions
+ * in order: what have I achieved, what am I learning now, what do I do
+ * next. Every number is derived from tracked activity (lessons completed,
+ * quiz attempts, certificates) — nothing here is decorative.
  */
 export function StudentHome() {
   const { user } = useAuth();
   const router = useRouter();
   const dashboard = useStudentDashboard();
-  const notifications = useNotifications(1, 4);
   const certificates = useMyCertificates();
-  const bookmarks = useBookmarks();
 
   // The desk belongs to students; teachers and admins get their console.
   useEffect(() => {
@@ -58,89 +82,166 @@ export function StudentHome() {
   const greeting = useSyncExternalStore(subscribeClock, greetingNow, () => "");
   const today = useSyncExternalStore(subscribeClock, todayNow, () => "");
 
-  const firstName = user?.name.split(" ")[0] ?? "there";
+  const [range, setRange] = useState<ActivityRange>("day");
+
   const data = dashboard.data;
+  const firstName = user?.name.split(" ")[0] ?? "there";
 
-  const inProgress = data?.courses.filter((c) => c.percent > 0 && c.percent < 100) ?? [];
-  const completed = data?.summary.completed ?? 0;
+  const events = useMemo(() => data?.studyEvents ?? [], [data]);
+  const dayBuckets = useMemo(() => bucketByDay(events), [events]);
+  const streak = useMemo(() => currentStreak(dayBuckets), [dayBuckets]);
+  const totalMinutes = useMemo(
+    () => events.reduce((sum, event) => sum + event.minutes, 0),
+    [events]
+  );
+  const activity = useMemo(() => activityBars(events, range), [events, range]);
+
+  const inProgress = data?.courses.filter((course) => course.percent < 100) ?? [];
+  const finished = data?.courses.filter((course) => course.percent >= 100) ?? [];
   const resume = data?.continueLearning ?? null;
-  const resumeCourse = resume
-    ? data?.courses.find((course) => course.id === resume.courseId) ?? null
-    : null;
+  const upcoming = data?.upcomingActivities ?? [];
+  const overview = data?.overview;
 
-  const unread = notifications.data?.unreadCount ?? 0;
-  const latestNotifications = notifications.data?.notifications.slice(0, 3) ?? [];
-  const latestCertificates = (certificates.data ?? []).slice(0, 2);
-  const latestBookmarks = (bookmarks.data ?? []).slice(0, 4);
-
-  const focusLine =
+  const summaryLine =
     data === undefined
       ? ""
-      : inProgress.length > 0 || completed > 0
-        ? `${inProgress.length} ${inProgress.length === 1 ? "course" : "courses"} underway · ${completed} finished · ${data.summary.averageProgress}% average progress`
-        : "Your desk is set up. Pick a course and the progress lands here.";
+      : data.courses.length === 0
+        ? "Your desk is set up. Pick a course and the progress lands here."
+        : [
+            inProgress.length > 0
+              ? `${inProgress.length} ${inProgress.length === 1 ? "course" : "courses"} in progress`
+              : `${finished.length} finished`,
+            streak > 0 ? `${streak}-day streak` : null,
+            upcoming.length > 0 ? `${upcoming.length} waiting on you` : null,
+          ]
+            .filter(Boolean)
+            .join(" · ");
 
   if (user && user.role !== "student") return null;
 
   return (
     <div className="flex flex-col gap-7">
       {/* ------------------------- Personal greeting ------------------------ */}
-      <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 rounded-card border border-line bg-surface px-6 py-7 sm:px-8">
-        <div className="min-w-0">
-          <p className="label pb-3">
-            {today || "Your desk"}
-          </p>
-          <h1 className="font-display text-[clamp(1.9rem,4vw,2.6rem)] leading-tight font-semibold text-ink">
-            {greeting ? `${greeting}, ${firstName}.` : `Welcome, ${firstName}.`}
-          </h1>
-          {focusLine ? (
-            <p className="mt-2.5 max-w-xl text-[15px] leading-6 text-ink-muted">{focusLine}</p>
-          ) : null}
+      <header className="rounded-card border border-line bg-surface px-6 py-7 sm:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+          <div className="min-w-0">
+            <p className="label pb-3">{today || "Your desk"}</p>
+            <SplitText
+              tag="h1"
+              text={greeting ? `${greeting}, ${firstName}.` : `Welcome, ${firstName}.`}
+              trigger="load"
+              splitType="words"
+              effect="rise"
+              delay={45}
+              duration={0.9}
+              textAlign="left"
+              className="font-display text-[clamp(1.9rem,4vw,2.6rem)] leading-tight font-semibold text-ink"
+            />
+            {summaryLine ? (
+              <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] leading-6 text-ink-muted">
+                {summaryLine}
+              </p>
+            ) : null}
+          </div>
+
+          <Magnet padding={55} magnetStrength={5} maxOffset={7} scale={1.03}>
+            {resume ? (
+              <ButtonLink
+                href={`/learn/${resume.courseId}?lesson=${resume.lessonId}`}
+                size="lg"
+                iconStart="play"
+              >
+                Continue learning
+              </ButtonLink>
+            ) : (
+              <ButtonLink href="/courses" size="lg" iconEnd="arrow-right">
+                Browse courses
+              </ButtonLink>
+            )}
+          </Magnet>
         </div>
 
-        {resume ? (
-          <ButtonLink
-            href={`/learn/${resume.courseId}?lesson=${resume.lessonId}`}
-            size="lg"
-            iconStart="play"
-          >
-            Resume learning
-          </ButtonLink>
-        ) : (
-          <ButtonLink href="/courses" size="lg" iconEnd="arrow-right">
-            Browse courses
-          </ButtonLink>
-        )}
+        {/* Compact, actionable payment notice */}
+        {data?.pendingOrder ? (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-(--radius-control) border border-amber/40 bg-amber-soft px-4 py-3">
+            <p className="flex items-center gap-2.5 text-sm text-ink">
+              <Icon name="clock" size={16} className="text-amber" />
+              <span>
+                Payment pending for{" "}
+                <span className="font-medium">“{data.pendingOrder.course.title}”</span>
+                <span className="ml-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+                  order #{data.pendingOrder.id}
+                </span>
+              </span>
+            </p>
+            <ButtonLink href="/orders" variant="secondary" size="sm">
+              View orders
+            </ButtonLink>
+          </div>
+        ) : null}
       </header>
 
-      {/* --------------------------- Pending order -------------------------- */}
-      {data?.pendingOrder ? (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-amber/40 bg-amber-soft px-5 py-4">
-          <div className="flex items-start gap-3">
-            <Icon name="clock" size={18} className="mt-0.5 text-amber" />
-            <div>
-              <p className="text-sm font-medium text-ink">
-                Payment pending for “{data.pendingOrder.course.title}”
-              </p>
-              <p className="mt-0.5 text-[13px] text-ink-muted">
-                Order #{data.pendingOrder.id} · awaiting confirmation
-              </p>
-            </div>
-          </div>
-          <ButtonLink href="/orders" variant="secondary" size="sm">
-            View orders
-          </ButtonLink>
-        </div>
+      {/* --------------------------- Learning overview ---------------------- */}
+      {dashboard.isLoading ? (
+        <Skeleton className="h-24 w-full" />
+      ) : overview ? (
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
+          <Metric label="Enrolled">
+            <CountUp to={overview.enrolledCourses} duration={0.9} />
+          </Metric>
+          <Metric label="In progress">
+            <CountUp to={overview.inProgressCourses} duration={0.9} />
+          </Metric>
+          <Metric label="Completion" accent>
+            <CountUp to={overview.averageProgress} suffix="%" duration={1.1} />
+          </Metric>
+          <Metric label="Study time">
+            {totalMinutes >= 60 ? (
+              <CountUp
+                to={Math.round((totalMinutes / 60) * 10) / 10}
+                decimals={1}
+                suffix="h"
+                duration={1.2}
+              />
+            ) : (
+              <CountUp to={totalMinutes} suffix="m" duration={1.2} />
+            )}
+          </Metric>
+          <Metric label="Streak" accent>
+            <CountUp to={streak} suffix="d" duration={0.9} />
+          </Metric>
+          <Metric label="Lessons completed">
+            <CountUp to={overview.lessonsCompleted} duration={1} />
+          </Metric>
+          <Metric label="Quizzes attempted">
+            <CountUp to={overview.quizzesAttempted} duration={1} />
+          </Metric>
+          <Metric label="Avg. quiz score">
+            <CountUp to={overview.averageQuizScore} suffix="%" duration={1.1} />
+          </Metric>
+          <Metric label="Certificates">
+            <CountUp to={overview.certificatesEarned} duration={0.9} />
+          </Metric>
+          <Metric label="Quizzes pending">
+            <CountUp to={overview.pendingQuizzes} duration={0.9} />
+          </Metric>
+        </dl>
       ) : null}
 
-      {/* ------------------------- Where you left off ----------------------- */}
+      {/* --------------------------- Continue learning ---------------------- */}
       {dashboard.isLoading ? (
-        <Skeleton className="h-40 w-full" />
+        <Skeleton className="h-44 w-full" />
       ) : resume ? (
-        <section className="rounded-card border border-pine/30 bg-pine-soft px-6 py-6 sm:px-8">
-          <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+        <section className="rounded-card border border-pine/30 bg-pine-soft">
+          <div className="grid gap-5 p-6 sm:p-7 md:grid-cols-[auto_1fr_auto] md:items-center">
+            <Thumb
+              url={resume.courseThumbnailUrl}
+              title={resume.courseTitle}
+              size="lg"
+              className="hidden md:flex"
+            />
             <div className="min-w-0">
-              <p className="label pb-2.5 text-pine">Where you left off</p>
+              <p className="label pb-2 text-pine">Continue learning</p>
               <h2 className="font-display text-2xl leading-snug font-semibold text-ink">
                 <Link href={`/learn/${resume.courseId}?lesson=${resume.lessonId}`} className="link-underline">
                   {resume.courseTitle}
@@ -151,173 +252,175 @@ export function StudentHome() {
                 <Icon name="chevron-right" size={13} className="opacity-60" />
                 <span className="font-medium text-ink">{resume.lessonTitle}</span>
               </p>
+
+              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <ProgressBar value={resume.percent} className="min-w-32 flex-1" />
+                <span className="font-mono text-xs tabular-nums text-ink-muted">
+                  {resume.percent}% complete
+                </span>
+                <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+                  {resume.completedLessons}/{resume.totalLessons} lessons
+                </span>
+              </div>
+              <p className="mt-2 text-[13px] text-ink-muted">
+                Next up: <span className="font-medium text-ink">{resume.lessonTitle}</span>
+                {resume.lastActivityAt ? ` · last studied ${timeAgo(resume.lastActivityAt)}` : ""}
+              </p>
             </div>
-            <ButtonLink
-              href={`/learn/${resume.courseId}?lesson=${resume.lessonId}`}
-              iconStart="play"
-            >
-              Continue
+
+            <div className="flex flex-col items-stretch gap-2 md:items-end">
+              <Magnet padding={50} magnetStrength={5} maxOffset={6} scale={1.03}>
+                <ButtonLink
+                  href={`/learn/${resume.courseId}?lesson=${resume.lessonId}`}
+                  iconStart="play"
+                  size="lg"
+                >
+                  Resume
+                </ButtonLink>
+              </Magnet>
+              <Link
+                href={`/courses/${resume.courseId}`}
+                className="text-center text-[13px] text-pine hover:text-pine-deep md:text-right"
+              >
+                Course details
+              </Link>
+            </div>
+          </div>
+        </section>
+      ) : data && data.courses.length > 0 && inProgress.length === 0 ? (
+        <section className="rounded-card border border-pine/30 bg-pine-soft px-6 py-6 sm:px-8">
+          <p className="label pb-2 text-pine">All caught up</p>
+          <h2 className="font-display text-xl font-semibold text-ink">
+            Every enrolled course is finished.
+          </h2>
+          <p className="mt-1.5 text-sm text-ink-muted">
+            Certificates for completed courses are in your collection.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <ButtonLink href="/certificates" iconStart="trophy">
+              View certificates
+            </ButtonLink>
+            <ButtonLink href="/courses" variant="secondary" iconEnd="arrow-right">
+              Start something new
             </ButtonLink>
           </div>
-
-          {resumeCourse ? (
-            <div className="mt-5 flex items-center gap-3">
-              <ProgressBar value={resumeCourse.percent} className="flex-1" />
-              <span className="font-mono text-xs tabular-nums text-ink-muted">
-                {resumeCourse.percent}%
-              </span>
-              <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">
-                {resumeCourse.completedLessons}/{resumeCourse.totalLessons} lessons
-              </span>
-            </div>
-          ) : null}
         </section>
       ) : null}
 
-      {/* ---------------------- Three personal ledgers ---------------------- */}
-      <div className="grid gap-5 md:grid-cols-3">
-        {/* Notifications */}
-        <section className="flex flex-col rounded-card border border-line bg-surface px-5 py-5">
-          <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
-            <p className="label flex items-center gap-2">
-              <Icon name="bell" size={13} />
-              Notifications
-            </p>
-            {unread > 0 ? (
-              <span className="rounded-full bg-clay px-2 py-0.5 font-mono text-[10px] font-medium text-paper tabular-nums">
-                {unread} new
-              </span>
-            ) : null}
+      {/* ------------------ Learning activity + upcoming ------------------- */}
+      <div className="grid gap-5 lg:grid-cols-[1.7fr_1fr]">
+        <section className="rounded-card border border-line bg-surface px-5 py-5 sm:px-6">
+          <div className="flex flex-wrap items-start justify-between gap-3 pb-5">
+            <div>
+              <p className="label pb-2">Learning activity</p>
+              <h2 className="font-display text-xl font-semibold text-ink">
+                How consistently you show up
+              </h2>
+            </div>
+            <RubberSegment
+              size="sm"
+              aria-label="Activity window"
+              items={[
+                { value: "day", label: "Daily" },
+                { value: "week", label: "Weekly" },
+                { value: "month", label: "Monthly" },
+              ]}
+              value={range}
+              onChange={(value) => setRange(value as ActivityRange)}
+              trackColor="var(--surface-muted)"
+              thumbColor="var(--pine)"
+              textColor="var(--ink-muted)"
+              activeTextColor="var(--paper)"
+            />
           </div>
 
-          {notifications.isLoading ? (
-            <div className="flex flex-col gap-3 pt-4">
-              <Skeleton className="h-4 w-40" />
-              <Skeleton className="h-4 w-32" />
+          <dl className="mb-5 grid grid-cols-3 gap-4 border-b border-line pb-4">
+            <div>
+              <dd className="font-mono text-lg leading-none tabular-nums text-ink">
+                {hoursLabel(activity.totalMinutes)}
+              </dd>
+              <dt className="label pt-2">Study time</dt>
             </div>
-          ) : latestNotifications.length > 0 ? (
-            <ul className="flex flex-col">
-              {latestNotifications.map((item) => (
-                <li key={item.id} className="rule-link -mt-px flex items-start gap-2.5 py-3 first:border-t-0 first:pt-3.5">
-                  <span
-                    aria-hidden
-                    className={
-                      item.isRead
-                        ? "mt-1.5 size-1.5 shrink-0 rounded-full bg-line-strong"
-                        : "mt-1.5 size-1.5 shrink-0 rounded-full bg-pine"
-                    }
-                  />
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium text-ink">{item.title}</span>
-                    <span className="block font-mono text-[11px] uppercase tracking-[0.08em] text-ink-muted">
-                      {timeAgo(item.createdAt)}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="py-4 text-sm leading-6 text-ink-muted">
-              Nothing new. Enrollments, orders and certificates announce themselves here.
-            </p>
-          )}
+            <div>
+              <dd className="font-mono text-lg leading-none tabular-nums text-ink">
+                {activity.totalLessons}
+              </dd>
+              <dt className="label pt-2">Lessons done</dt>
+            </div>
+            <div>
+              <dd className="flex items-center gap-1.5 font-mono text-lg leading-none tabular-nums text-ink">
+                {streak}
+                <Icon name="flame" size={15} className="text-pine" />
+              </dd>
+              <dt className="label pt-2">Day streak</dt>
+            </div>
+          </dl>
 
-          <Link href="/notifications" className="mt-auto pt-3 text-sm text-pine hover:text-pine-deep">
-            All notifications →
-          </Link>
+          <BarChart
+            data={activity.bars}
+            format={(value) => hoursLabel(value)}
+            ariaLabel="Study minutes over the selected window"
+          />
         </section>
 
-        {/* Certificates */}
-        <section className="flex flex-col rounded-card border border-line bg-surface px-5 py-5">
+        <section className="rounded-card border border-line bg-surface px-5 py-5 sm:px-6">
           <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
             <p className="label flex items-center gap-2">
-              <Icon name="trophy" size={13} />
-              Certificates
+              <Icon name="calendar" size={13} />
+              Upcoming
             </p>
             <span className="font-mono text-[11px] tabular-nums text-ink-muted">
-              {certificates.data?.length ?? 0}
+              {upcoming.length}
             </span>
           </div>
 
-          {certificates.isLoading ? (
+          {dashboard.isLoading ? (
             <div className="flex flex-col gap-3 pt-4">
               <Skeleton className="h-4 w-44" />
               <Skeleton className="h-4 w-36" />
-            </div>
-          ) : latestCertificates.length > 0 ? (
-            <ul className="flex flex-col">
-              {latestCertificates.map((certificate) => (
-                <li key={certificate.id} className="rule-link -mt-px py-3 first:border-t-0 first:pt-3.5">
-                  <Link
-                    href={`/verify/${certificate.code}`}
-                    className="link-underline block truncate text-sm font-medium text-ink"
-                  >
-                    {certificate.courseTitle}
-                  </Link>
-                  <span className="mt-0.5 block font-mono text-[11px] tracking-[0.06em] text-pine">
-                    {certificate.code}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="py-4 text-sm leading-6 text-ink-muted">
-              Finish every lesson in a course and the certificate issues here with a
-              code anyone can verify.
-            </p>
-          )}
-
-          <Link href="/certificates" className="mt-auto pt-3 text-sm text-pine hover:text-pine-deep">
-            All certificates →
-          </Link>
-        </section>
-
-        {/* Bookmarks */}
-        <section className="flex flex-col rounded-card border border-line bg-surface px-5 py-5">
-          <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
-            <p className="label flex items-center gap-2">
-              <Icon name="bookmark" size={13} />
-              Saved lessons
-            </p>
-            <span className="font-mono text-[11px] tabular-nums text-ink-muted">
-              {bookmarks.data?.length ?? 0}
-            </span>
-          </div>
-
-          {bookmarks.isLoading ? (
-            <div className="flex flex-col gap-3 pt-4">
               <Skeleton className="h-4 w-40" />
-              <Skeleton className="h-4 w-44" />
             </div>
-          ) : latestBookmarks.length > 0 ? (
+          ) : upcoming.length > 0 ? (
             <ul className="flex flex-col">
-              {latestBookmarks.map((bookmark) => (
-                <li key={bookmark.id} className="rule-link -mt-px py-3 first:border-t-0 first:pt-3.5">
-                  <Link
-                    href={`/learn/${bookmark.courseId}?lesson=${bookmark.lessonId}`}
-                    className="link-underline block truncate text-sm font-medium text-ink"
+              {upcoming.map((item) => (
+                <li
+                  key={item.id}
+                  className="rule-link -mt-px flex items-start gap-3 py-3.5 first:border-t-0 first:pt-4"
+                >
+                  <span
+                    aria-hidden
+                    className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-pine-soft text-pine"
                   >
-                    {bookmark.lessonTitle}
-                  </Link>
-                  <span className="mt-0.5 block truncate text-[13px] text-ink-muted">
-                    {bookmark.courseTitle}
+                    <Icon name={UPCOMING_ICON[item.kind]} size={14} strokeWidth={2} />
                   </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium text-ink">{item.title}</span>
+                    <span className="mt-0.5 block truncate text-[13px] text-ink-muted">
+                      {item.context}
+                    </span>
+                    <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-ink-muted">
+                      {item.meta}
+                    </span>
+                  </span>
+                  <ButtonLink href={item.href} variant="secondary" size="sm" className="shrink-0">
+                    {item.action}
+                  </ButtonLink>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="py-4 text-sm leading-6 text-ink-muted">
-              Bookmark a lesson while you learn and it waits here for the next
-              session.
+            <p className="py-5 text-sm leading-6 text-ink-muted">
+              Nothing due right now. Quizzes, payments and reviews show up here the moment
+              they need you.
             </p>
           )}
         </section>
       </div>
 
-      {/* ---------------------------- Your courses -------------------------- */}
-      {data && data.courses.length > 0 ? (
-        <section className="rounded-card border border-line bg-surface">
-          <div className="flex items-end justify-between gap-4 px-5 pt-5 pb-3 sm:px-6">
+      {/* ------------------- Open courses + notifications ------------------ */}
+      <div className="grid gap-5 lg:grid-cols-[1.7fr_1fr]">
+        <section className="rounded-card border border-line bg-surface px-5 py-5 sm:px-6">
+          <div className="flex items-end justify-between gap-4 pb-4">
             <div>
               <p className="label pb-2">In progress</p>
               <h2 className="font-display text-xl font-semibold text-ink">
@@ -329,39 +432,157 @@ export function StudentHome() {
             </Link>
           </div>
 
-          <ul className="px-5 pb-5 sm:px-6">
-            {(inProgress.length > 0 ? inProgress : data.courses)
-              .slice(0, 4)
-              .map((course) => {
+          {dashboard.isLoading ? (
+            <div className="flex flex-col gap-4">
+              <Skeleton className="h-24 w-full" />
+              <Skeleton className="h-24 w-full" />
+            </div>
+          ) : inProgress.length > 0 ? (
+            <ul className="flex flex-col gap-4">
+              {inProgress.slice(0, 5).map((course) => {
                 const href =
-                  resume?.courseId === course.id
+                  resume && resume.courseId === course.id
                     ? `/learn/${course.id}?lesson=${resume.lessonId}`
                     : `/learn/${course.id}`;
                 return (
-                  <li key={course.id} className="rule-link -mt-px py-3.5 first:border-t-0 first:pt-1">
-                    <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
-                      <Link
-                        href={`/courses/${course.id}`}
-                        className="link-underline min-w-0 flex-1 truncate text-sm font-medium text-ink"
-                      >
-                        {course.title}
-                      </Link>
-                      <span className="font-mono text-[11px] tabular-nums text-ink-muted">
-                        {course.completedLessons}/{course.totalLessons} · {course.percent}%
-                      </span>
-                      <ButtonLink href={href} variant="quiet" size="sm" iconStart="play">
-                        {course.percent > 0 ? "Resume" : "Start"}
-                      </ButtonLink>
+                  <li
+                    key={course.id}
+                    className="flex flex-col gap-3 rounded-lg border border-line bg-surface-muted/50 p-4 sm:flex-row sm:items-center sm:gap-4"
+                  >
+                    <Thumb url={course.thumbnailUrl} title={course.title} size="sm" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                        <Link
+                          href={`/courses/${course.id}`}
+                          className="link-underline truncate text-sm font-medium text-ink"
+                        >
+                          {course.title}
+                        </Link>
+                        <span className="font-mono text-[11px] tabular-nums text-ink-muted">
+                          {course.completedLessons}/{course.totalLessons} · {course.percent}%
+                        </span>
+                      </div>
+                      <div className="mt-2">
+                        <ProgressBar value={course.percent} />
+                      </div>
                     </div>
-                    <div className="mt-2.5">
-                      <ProgressBar value={course.percent} />
-                    </div>
+                    <ButtonLink
+                      href={href}
+                      variant="secondary"
+                      size="sm"
+                      iconStart="play"
+                      className="shrink-0"
+                    >
+                      {course.percent > 0 ? "Resume" : "Start"}
+                    </ButtonLink>
                   </li>
                 );
               })}
-          </ul>
+            </ul>
+          ) : (
+            <EmptyState
+              icon="book"
+              title="No courses open yet"
+              description="Enroll in a course and it appears here with a resume point."
+              action={
+                <ButtonLink href="/courses" size="sm" iconEnd="arrow-right">
+                  Browse the catalog
+                </ButtonLink>
+              }
+            />
+          )}
         </section>
-      ) : null}
+
+        <NotificationsPanel />
+      </div>
+
+      {/* ------------------------ Finished + subjects ---------------------- */}
+      <div className="grid gap-5 md:grid-cols-2">
+        {finished.length > 0 ? (
+          <section className="rounded-card border border-line bg-surface px-5 py-5 sm:px-6">
+            <div className="flex items-end justify-between gap-4 pb-3">
+              <div>
+                <p className="label pb-2">Completed</p>
+                <h2 className="font-display text-xl font-semibold text-ink">
+                  Courses you have finished
+                </h2>
+              </div>
+              <Link href="/certificates" className="shrink-0 text-sm text-pine hover:text-pine-deep">
+                Certificates
+              </Link>
+            </div>
+            <ul className="flex flex-col">
+              {finished.slice(0, 5).map((course) => (
+                <li
+                  key={course.id}
+                  className="rule-link -mt-px flex items-center gap-3 py-3 first:border-t-0 first:pt-2"
+                >
+                  <span
+                    aria-hidden
+                    className="flex size-7 shrink-0 items-center justify-center rounded-full bg-pine-soft text-pine"
+                  >
+                    <Icon name="check" size={14} strokeWidth={2.2} />
+                  </span>
+                  <Link
+                    href={`/courses/${course.id}`}
+                    className="link-underline min-w-0 flex-1 truncate text-sm font-medium text-ink"
+                  >
+                    {course.title}
+                  </Link>
+                  <span className="shrink-0 font-mono text-[11px] tabular-nums text-pine">
+                    100%
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        <SubjectsPanel subjects={data?.subjectProgress ?? []} />
+      </div>
+
+      {/* ------------------------ Personal development --------------------- */}
+      <section>
+        <div className="pb-4">
+          <p className="label pb-2">Personal development</p>
+          <h2 className="font-display text-xl font-semibold text-ink">
+            What you have earned, and what fits next
+          </h2>
+        </div>
+        <div className="grid gap-5 lg:grid-cols-3">
+          <AchievementsPanel achievements={data?.recentAchievements ?? []} />
+          <RecommendedPanel courses={data?.recommendedCourses ?? []} />
+          <SavedPanel />
+        </div>
+        {certificates.data && certificates.data.length > 0 ? (
+          <p className="pt-4 text-sm text-ink-muted">
+            {certificates.data.length}{" "}
+            {certificates.data.length === 1 ? "certificate" : "certificates"} earned ·{" "}
+            <Link href="/certificates" className="text-pine hover:text-pine-deep">
+              open the collection
+            </Link>
+          </p>
+        ) : null}
+      </section>
+    </div>
+  );
+}
+
+/* ------------------------------ metric strip ------------------------------ */
+
+function Metric({
+  label,
+  accent = false,
+  children,
+}: {
+  label: string;
+  accent?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={cn("border-t pt-3.5", accent ? "border-pine" : "border-ink")}>
+      <dd className="font-mono text-[1.6rem] leading-none tabular-nums text-ink">{children}</dd>
+      <dt className="label pt-2.5">{label}</dt>
     </div>
   );
 }

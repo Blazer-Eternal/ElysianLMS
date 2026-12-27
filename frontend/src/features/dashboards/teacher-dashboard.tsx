@@ -14,13 +14,15 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { Badge, EmptyState } from "@/components/ui/primitives";
 import { Thumb } from "@/components/ui/thumb";
+import { TrendLine } from "@/features/dashboards/charts";
+import CountUp from "@/components/bits/count-up";
 import { useToast } from "@/components/providers/toast-provider";
 import { apiClient, toApiError } from "@/lib/api-client";
-import { timeAgo } from "@/lib/utils";
+import { formatPrice, timeAgo } from "@/lib/utils";
 import { COURSE_STATUS_TONE } from "@/constants/status";
 import type { ApiEnvelope } from "@/types/api";
 import type { CourseStatus } from "@/types/course";
-import type { TeacherCourse, TeacherDashboard } from "@/types/dashboard";
+import type { TeacherAnalytics, TeacherCourse, TeacherDashboard } from "@/types/dashboard";
 
 /** Ring palette for the enrollment donut; cycles through design tokens. */
 const RING_COLORS = ["var(--pine)", "var(--amber)", "var(--clay)", "var(--pine-deep)", "var(--line-strong)"];
@@ -94,8 +96,63 @@ export function TeacherDashboard() {
         ) : null}
       </header>
 
+      {/* Studio KPIs: the six numbers a teacher checks every day */}
+      <StudioMetrics data={data} />
+
       {/* Production pipeline: every course state on one track */}
       <StatusPipeline summary={data.summary} />
+
+      {/* Trend charts: enrollment momentum and captured revenue */}
+      <div className="grid gap-6 md:grid-cols-2">
+        <section className="rounded-card border border-line bg-surface px-5 py-5 sm:px-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-3 pb-5">
+            <div>
+              <p className="label pb-2">Enrollments</p>
+              <h2 className="font-display text-lg font-semibold text-ink">
+                Daily joins, last 30 days
+              </h2>
+            </div>
+            <p className="font-mono text-lg tabular-nums text-ink">
+              <CountUp
+                to={data.analytics.enrollmentTrend.reduce((sum, point) => sum + point.value, 0)}
+                duration={1}
+              />
+            </p>
+          </div>
+          <TrendLine
+            data={data.analytics.enrollmentTrend.map((point) => ({
+              label: shortDate(point.date),
+              value: point.value,
+            }))}
+            ariaLabel="Daily enrollments over the last 30 days"
+          />
+        </section>
+
+        <section className="rounded-card border border-line bg-surface px-5 py-5 sm:px-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-3 pb-5">
+            <div>
+              <p className="label pb-2">Revenue</p>
+              <h2 className="font-display text-lg font-semibold text-ink">
+                Captured daily, last 30 days
+              </h2>
+            </div>
+            <p className="font-mono text-lg tabular-nums text-ink">
+              {formatPrice(
+                data.analytics.revenueTrend.reduce((sum, point) => sum + point.value, 0)
+              )}
+            </p>
+          </div>
+          <TrendLine
+            data={data.analytics.revenueTrend.map((point) => ({
+              label: shortDate(point.date),
+              value: point.value,
+              hint: formatPrice(point.value),
+            }))}
+            format={(value) => formatPrice(value)}
+            ariaLabel="Daily captured revenue over the last 30 days"
+          />
+        </section>
+      </div>
 
       {/* Analytics row: enrollment donut + quiz pass rates */}
       <div className="grid gap-6 md:grid-cols-2">
@@ -286,6 +343,8 @@ export function TeacherDashboard() {
 
         {/* Right column */}
         <div className="flex flex-col gap-6">
+          <TopCourses courses={data.analytics.topCourses} />
+
           <Card>
             <CardHeader title="Recent enrollments" subtitle="Last 10 across your courses" />
             <div className="px-5 sm:px-6">
@@ -329,6 +388,93 @@ export function TeacherDashboard() {
         </div>
       </div>
     </div>
+  );
+}
+
+/* --------------------------- studio metrics ---------------------------- */
+
+/** Short "Dec 3" label for an ISO date (YYYY-MM-DD). */
+function shortDate(iso: string): string {
+  return new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+}
+
+/** The six numbers a teacher checks every morning, counted up on entry. */
+function StudioMetrics({ data }: { data: TeacherDashboard }) {
+  const analytics = data.analytics;
+  const items: Array<{ label: string; value: number; suffix?: string; decimals?: number }> = [
+    { label: "Students", value: data.summary.totalStudents },
+    { label: "Enrollments", value: data.summary.totalEnrollments },
+    { label: "Completion", value: analytics.completionRate, suffix: "%" },
+    { label: "Avg. rating", value: analytics.averageRating, decimals: 1 },
+    { label: "Quiz pass rate", value: analytics.passRate, suffix: "%" },
+    { label: "Active this week", value: analytics.activeStudents7d },
+  ];
+
+  return (
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
+      {items.map((item) => (
+        <div key={item.label} className="border-t border-ink pt-3.5">
+          <dd className="font-mono text-[1.6rem] leading-none tabular-nums text-ink">
+            <CountUp to={item.value} duration={0.9} suffix={item.suffix} decimals={item.decimals} />
+          </dd>
+          <dt className="label pt-2.5">{item.label}</dt>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/* ------------------------------ top courses ---------------------------- */
+
+/** Best performing courses by real enrollment, with completion + revenue. */
+function TopCourses({ courses }: { courses: TeacherAnalytics["topCourses"] }) {
+  if (courses.length === 0) return null;
+
+  const max = Math.max(1, ...courses.map((course) => course.enrollments));
+
+  return (
+    <Card>
+      <CardHeader title="Top courses" subtitle="By enrollment across your catalog" />
+      <div className="px-5 sm:px-6">
+        <ul className="flex flex-col">
+          {courses.map((course, index) => (
+            <li key={course.id} className="border-t border-line py-3.5 first:border-t-0 first:pt-4">
+              <div className="flex items-baseline justify-between gap-3">
+                <Link
+                  href={`/teaching/${course.id}`}
+                  className="link-underline flex min-w-0 items-baseline gap-2 text-sm font-medium text-ink"
+                >
+                  <span className="shrink-0 font-mono text-[11px] text-ink-muted">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="truncate">{course.title}</span>
+                </Link>
+                <span className="shrink-0 font-mono text-[13px] tabular-nums text-ink">
+                  {course.enrollments}
+                </span>
+              </div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-muted">
+                <div
+                  className="h-full rounded-full bg-pine transition-[width] duration-700 ease-out motion-reduce:transition-none"
+                  style={{ width: `${Math.round((course.enrollments / max) * 100)}%` }}
+                />
+              </div>
+              <p className="mt-1.5 flex flex-wrap gap-x-3 text-[13px] text-ink-muted">
+                <span>{course.percent}% avg completion</span>
+                <span className="inline-flex items-center gap-1 text-amber">
+                  <Icon name="star" size={12} />
+                  {course.rating.toFixed(1)}
+                </span>
+                <span className="font-mono tabular-nums">{formatPrice(course.revenue)}</span>
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Card>
   );
 }
 
