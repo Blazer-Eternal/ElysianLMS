@@ -2,6 +2,7 @@ import { Response } from "express";
 import { CustomRequestInterface } from "../../interfaces";
 import { InstructorApplicationServices } from "../../services";
 import { ApplicationStatusEnum } from "../../enums/applicationStatusEnum";
+import { listApplicationsValidator } from "../../validators";
 import { parseId } from "../../utils";
 
 const instructorApplicationServices = new InstructorApplicationServices();
@@ -27,26 +28,20 @@ export class InstructorApplicationController {
   }
 
   // GET /instructor-application?status=&page=&limit=
+  // Query strings have no body, so this validates in the controller the
+  // same way search does — Validator.check would be parsing req.body.
   static async list(req: CustomRequestInterface, res: Response) {
-    const { status, page, limit } = req.query as {
-      status?: string;
-      page?: string;
-      limit?: string;
-    };
-
-    const parsedStatus = status as ApplicationStatusEnum | undefined;
-    const pageNumber = Number(page) || 1;
-    const pageSize = Number(limit) || 20;
+    const { status, page, limit } = listApplicationsValidator.parse(req.query);
 
     const result = await instructorApplicationServices.list(
-      parsedStatus,
-      pageSize,
-      (pageNumber - 1) * pageSize
+      status as ApplicationStatusEnum | undefined,
+      limit,
+      (page - 1) * limit
     );
 
     return res.status(200).json({
       success: true,
-      data: { ...result, page: pageNumber, limit: pageSize },
+      data: { ...result, page, limit },
     });
   }
 

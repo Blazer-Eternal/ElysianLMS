@@ -3,7 +3,6 @@ import { InstructorApplicationController } from "../controllers/instructorApplic
 import { exceptionHandler, Guard, Validator } from "../../middleware";
 import { RoleEnum } from "../../enums/roleEnum";
 import {
-  listApplicationsValidator,
   reviewApplicationValidator,
   submitApplicationValidator,
 } from "../../validators";
@@ -27,12 +26,12 @@ instructorApplicationRoutes.get(
   exceptionHandler(InstructorApplicationController.mine)
 );
 
-// Admin queue.
+// Admin queue. Query filters are parsed in the controller (no body to
+// feed Validator.check), same convention as search.
 instructorApplicationRoutes.get(
   "/instructor-application",
   exceptionHandler(Guard.grantAccess),
   exceptionHandler(Guard.grantRole(RoleEnum.admin)),
-  exceptionHandler(Validator.check(listApplicationsValidator)),
   exceptionHandler(InstructorApplicationController.list)
 );
 

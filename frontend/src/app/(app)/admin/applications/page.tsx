@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { PageContainer, PageHeader } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
-import { Input, Textarea } from "@/components/ui/field";
+import { Textarea } from "@/components/ui/field";
 import { Badge, EmptyState, ErrorState, Skeleton, Spinner } from "@/components/ui/primitives";
 import { ConfirmAction } from "@/features/teaching/confirm";
 import { AdminGate } from "@/features/admin/admin-gate";

@@ -89,7 +89,7 @@ function NavList({
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
 
   const sections = NAV_SECTIONS.filter(
     (section) => !section.roles || (user ? section.roles.includes(user.role) : false)
@@ -114,7 +114,48 @@ function NavList({
           <ul className="flex flex-col gap-0.5">
             {section.items.map((item) => {
               const path = item.href.split("#")[0];
-              const active = pathname === path || pathname.startsWith(`${path}/`);
+              const active =
+                !item.action && (pathname === path || pathname.startsWith(`${path}/`));
+              const classes = cn(
+                "relative flex items-center gap-3 rounded-(--radius-control) text-sm transition-colors",
+                collapsed ? "justify-center px-0 py-2.5" : "px-3 py-2",
+                active
+                  ? "bg-pine-soft font-medium text-pine"
+                  : "text-ink-muted hover:bg-surface-muted hover:text-ink"
+              );
+              const inner = (
+                <>
+                  {active ? (
+                    <span
+                      aria-hidden
+                      className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-pine"
+                    />
+                  ) : null}
+                  <Icon name={item.icon} size={17} />
+                  <span className={collapsed ? "sr-only" : ""}>{item.label}</span>
+                </>
+              );
+
+              // "Sign Out" is an action, not a place: a button so the
+              // keyboard and screen readers get a control, not a dead link.
+              if (item.action === "sign-out") {
+                return (
+                  <li key={item.href}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onNavigate?.();
+                        void logout();
+                      }}
+                      title={collapsed ? item.label : undefined}
+                      className={cn(classes, "w-full text-left")}
+                    >
+                      {inner}
+                    </button>
+                  </li>
+                );
+              }
+
               return (
                 <li key={item.href}>
                   <Link
@@ -122,22 +163,9 @@ function NavList({
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
                     title={collapsed ? item.label : undefined}
-                    className={cn(
-                      "relative flex items-center gap-3 rounded-(--radius-control) text-sm transition-colors",
-                      collapsed ? "justify-center px-0 py-2.5" : "px-3 py-2",
-                      active
-                        ? "bg-pine-soft font-medium text-pine"
-                        : "text-ink-muted hover:bg-surface-muted hover:text-ink"
-                    )}
+                    className={classes}
                   >
-                    {active ? (
-                      <span
-                        aria-hidden
-                        className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-pine"
-                      />
-                    ) : null}
-                    <Icon name={item.icon} size={17} />
-                    <span className={collapsed ? "sr-only" : ""}>{item.label}</span>
+                    {inner}
                   </Link>
                 </li>
               );

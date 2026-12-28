@@ -55,9 +55,11 @@ export class InstructorApplicationRepository {
     return Models.InstructorApplications.findAndCountAll({
       where: status ? { status } : {},
       order: [
-        // pending first (the queue's working set), then newest submissions
+        // pending first (the queue's working set), then newest submissions.
+        // Fully qualified: the joined users table has created_at too, so a
+        // bare column is ambiguous in Postgres.
         Models.InstructorApplications.sequelize!.literal(
-          `(status = 'pending') DESC, created_at DESC`
+          `("InstructorApplications"."status" = 'pending') DESC, "InstructorApplications"."created_at" DESC`
         ),
       ],
       limit: options.limit,

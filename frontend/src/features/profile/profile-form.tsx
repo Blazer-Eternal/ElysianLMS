@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAuth } from "@/features/auth/auth-provider";
 import { updateProfile } from "@/features/auth/auth-service";
-import { useProfile, type MyProfile } from "@/features/profile/queries";
+import { useProfile } from "@/features/profile/queries";
 import { ApiError } from "@/types/api";
 import { Button, ButtonBlock } from "@/components/ui/button";
 import { Input, Textarea, CONTROL_CLASSES } from "@/components/ui/field";
@@ -64,7 +64,7 @@ export function ProfileForm() {
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
@@ -78,8 +78,10 @@ export function ProfileForm() {
     },
   });
 
-  const headline = watch("headline");
-  const country = watch("country");
+  // useWatch (not watch): a proper hook subscription, safe under React
+  // Compiler. Only the two live character counters need these.
+  const headline = useWatch({ control, name: "headline" }) ?? "";
+  const country = useWatch({ control, name: "country" }) ?? "";
 
   // Hydrate once the real profile lands (the stored session is thinner).
   useEffect(() => {
@@ -291,7 +293,6 @@ export function ProfileForm() {
           <p className="label pb-3">Profile picture</p>
           <div className="flex items-center gap-4">
             {currentAvatar ? (
-              // eslint-disable-next-line @next/next/no-img-element -- data URL from the picker, not a remote asset
               <img
                 src={currentAvatar}
                 alt=""

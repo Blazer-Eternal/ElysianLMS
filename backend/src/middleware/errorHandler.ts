@@ -8,6 +8,19 @@ export const errorHandler = (err: unknown, _req: Request, res: Response, _next: 
     return res.status(err.statusCode).json({ success: false, message: err.message });
   }
 
+  // Malformed request JSON (body-parser) and any other 4xx the framework
+  // already classified: a bad payload is the client's fault, never a 500.
+  const framework = err as { statusCode?: number; type?: string } | null;
+  if (framework && typeof framework.statusCode === "number" && framework.statusCode < 500) {
+    return res.status(framework.statusCode).json({
+      success: false,
+      message:
+        framework.type === "entity.parse.failed"
+          ? "Request body is not valid JSON"
+          : "Invalid request",
+    });
+  }
+
   if (err instanceof ZodError) {
     return res.status(400).json({
       success: false,
