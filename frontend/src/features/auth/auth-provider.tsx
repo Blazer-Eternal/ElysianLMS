@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { StoredAuth } from "@/lib/auth-storage";
+import { useQueryClient } from "@tanstack/react-query";
+import { getAuth, setAuth, StoredAuth } from "@/lib/auth-storage";
 import {
   login as apiLogin,
   logout as apiLogout,
@@ -17,14 +18,22 @@ interface AuthContextValue {
   user: StoredAuth["user"] | null;
   status: AuthStatus;
   login: (email: string, password: string) => Promise<StoredAuth>;
-  register: (input: { name: string; email: string; password: string }) => Promise<string>;
+  register: (input: {
+    name: string;
+    email: string;
+    password: string;
+    termsAccepted: boolean;
+  }) => Promise<string>;
   logout: () => Promise<void>;
+  /** Merge fields into the live session user (profile edits) and persist them. */
+  updateUser: (patch: Partial<StoredAuth["user"]>) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<StoredAuth["user"] | null>(null);
   const [status, setStatus] = useState<AuthStatus>("loading");
 
@@ -50,12 +59,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // Profile edits flow through here so the header, sidebar and stored
+  // session all see the new name/avatar without a re-login.
+  const updateUser = useCallback((patch: Partial<StoredAuth["user"]>) => {
+    const stored = getAuth();
+    if (!stored) return;
+    const next = { ...stored.user, ...patch };
+    setAuth({ ...stored, user: next });
+    setUser(next);
+  }, []);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
       status,
       async login(email, password) {
         const session = await apiLogin(email, password);
+        // New identity in: drop every cached query so the next screen can
+        // never surface the previous account's data.
+        queryClient.clear();
         setUser(session.user);
         setStatus("authenticated");
         return session;
@@ -66,12 +88,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       },
       async logout() {
         await apiLogout();
+        queryClient.clear();
         setUser(null);
         setStatus("guest");
         router.replace("/login");
       },
+      updateUser,
     }),
-    [user, status, router]
+    [user, status, router, queryClient, updateUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

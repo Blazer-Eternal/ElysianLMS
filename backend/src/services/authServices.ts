@@ -21,7 +21,12 @@ export class AuthServices {
   private passwordResetTokenRepository = new PasswordResetTokenRepository();
 
   // Signup always creates a student
-  public async signup(data: { name: string; email: string; password: string }) {
+  public async signup(data: {
+    name: string;
+    email: string;
+    password: string;
+    termsAccepted: boolean;
+  }) {
     if (await this.userRepository.findByEmail(data.email)) {
       throw new AppError(409, `User with email ${data.email} already exists!`);
     }
@@ -32,6 +37,9 @@ export class AuthServices {
       email: data.email,
       passwordHash,
       role: RoleEnum.student,
+      // The route's validator already forced termsAccepted === true; store
+      // the acceptance moment so the legal record lives with the account.
+      termsAcceptedAt: data.termsAccepted ? new Date() : null,
     });
   }
 

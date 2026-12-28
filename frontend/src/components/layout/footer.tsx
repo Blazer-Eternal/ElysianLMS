@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FooterAccount } from "@/components/layout/footer-account";
 
 const COLUMNS = [
   {
@@ -6,6 +7,7 @@ const COLUMNS = [
     links: [
       { href: "/courses", label: "Course catalog" },
       { href: "/about", label: "About Elysian" },
+      { href: "/teach", label: "Teach on Elysian" },
       { href: "/#how-it-works", label: "How it works" },
       { href: "/#experience", label: "Learning experience" },
       { href: "/#pricing", label: "Pricing" },
@@ -19,14 +21,6 @@ const COLUMNS = [
       { href: "/#subjects", label: "Subjects" },
       { href: "/#instructors", label: "Instructors" },
       { href: "/#testimonials", label: "Student reviews" },
-    ],
-  },
-  {
-    label: "Account",
-    links: [
-      { href: "/login", label: "Sign in" },
-      { href: "/register", label: "Create account" },
-      { href: "/forgot-password", label: "Reset password" },
     ],
   },
 ];
@@ -62,6 +56,8 @@ export function Footer() {
             </ul>
           </nav>
         ))}
+
+        <FooterAccount />
       </div>
 
       <div className="border-t border-line">

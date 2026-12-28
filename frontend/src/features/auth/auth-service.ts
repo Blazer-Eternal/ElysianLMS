@@ -31,8 +31,22 @@ export async function register(input: {
   name: string;
   email: string;
   password: string;
+  termsAccepted: boolean;
 }): Promise<string> {
   return sendVoid({ method: "POST", url: "/auth/signup", data: input });
+}
+
+/** PATCH /user/me — self-service profile edit; returns the fresh profile. */
+export async function updateProfile(input: {
+  name?: string;
+  headline?: string | null;
+  bio?: string | null;
+  avatarUrl?: string | null;
+  phone?: string | null;
+  country?: string | null;
+  preferredLanguage?: string | null;
+}): Promise<void> {
+  await apiClient.patch<ApiEnvelope<unknown>>("/user/me", input);
 }
 
 export async function logout(): Promise<void> {

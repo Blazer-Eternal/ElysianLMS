@@ -48,6 +48,22 @@ const Users = sequelize.define<UserModelInterface>(
       type: Sequelize.TEXT,
       allowNull: true,
     },
+    phone: {
+      type: Sequelize.STRING(30),
+      allowNull: true,
+    },
+    country: {
+      type: Sequelize.STRING(80),
+      allowNull: true,
+    },
+    preferredLanguage: {
+      type: Sequelize.STRING(40),
+      allowNull: true,
+    },
+    termsAcceptedAt: {
+      type: Sequelize.DATE,
+      allowNull: true, // null for accounts created before consent tracking
+    },
     isBanned: {
       type: Sequelize.BOOLEAN,
       allowNull: false,

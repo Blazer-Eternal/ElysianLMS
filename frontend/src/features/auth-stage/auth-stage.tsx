@@ -176,7 +176,7 @@ function LoginForm({
 /* ---- sign up form ------------------------------------------------------------------------------------ */
 
 function SignupForm({ flow, brand, inactive }: { flow: StageFlow; brand: boolean; inactive: boolean }) {
-  const { values, errors, alert, busy, focus, finale, mode, step, showPassword, setAlert, setValue, setFocus, next, toggle, toggleShowPassword } = flow;
+  const { values, errors, alert, busy, focus, finale, mode, step, consent, showPassword, setAlert, setValue, setFocus, setConsent, next, toggle, toggleShowPassword } = flow;
 
   const field = {
     focused: (id: FieldId) => focus === id,
@@ -232,7 +232,7 @@ function SignupForm({ flow, brand, inactive }: { flow: StageFlow; brand: boolean
       <div data-step="password" style={STEP_STYLES[1]}>
         <div data-rise className="su-form__head">
           <h1 className="su-form__title">Choose a password</h1>
-          <p className="su-form__sub">Eight characters or more, and confirm it once.</p>
+          <p className="su-form__sub">At least eight characters, with a letter and a number.</p>
         </div>
 
         <div data-rise className="su-form__fields">
@@ -260,8 +260,44 @@ function SignupForm({ flow, brand, inactive }: { flow: StageFlow; brand: boolean
           />
         </div>
 
+        <div data-rise className="su-consent">
+          <div data-part="field-terms" data-error={errors.terms ? "" : undefined}>
+            <label className="su-consent__row">
+              <input
+                type="checkbox"
+                checked={consent.terms}
+                onChange={(e) => setConsent("terms", e.target.checked)}
+              />
+              <span>
+                I agree to the{" "}
+                <Link href="/terms" className="su-link">
+                  Terms &amp; Conditions
+                </Link>
+              </span>
+            </label>
+            {errors.terms ? <p className="su-consent__err">{errors.terms}</p> : null}
+          </div>
+          <div data-part="field-privacy" data-error={errors.privacy ? "" : undefined}>
+            <label className="su-consent__row">
+              <input
+                type="checkbox"
+                checked={consent.privacy}
+                onChange={(e) => setConsent("privacy", e.target.checked)}
+              />
+              <span>
+                I have read the{" "}
+                <Link href="/privacy" className="su-link">
+                  Privacy Policy
+                </Link>
+              </span>
+            </label>
+            {errors.privacy ? <p className="su-consent__err">{errors.privacy}</p> : null}
+          </div>
+        </div>
+
         <div data-rise className="su-note">
-          New accounts begin as students. Teachers can be granted authoring access later.
+          New accounts start as students. Instructors apply separately and are
+          approved by our team.
         </div>
       </div>
 
@@ -286,7 +322,7 @@ function SignupForm({ flow, brand, inactive }: { flow: StageFlow; brand: boolean
       <div data-rise className="su-form__foot">
         Already have an account?{" "}
         <button type="button" className="su-link" onClick={() => toggle("login")}>
-          Log in
+          Sign in
         </button>
       </div>
     </form>

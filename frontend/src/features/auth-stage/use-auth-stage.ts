@@ -33,7 +33,9 @@ export const STEPS: Step[] = ["details", "password"];
 export const STEP_LABELS = ["Details", "Password"];
 export const EMAIL_RULE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-type Errors = Partial<Record<FieldId, string>>;
+export type ConsentKey = "terms" | "privacy";
+type ErrorKey = FieldId | ConsentKey;
+type Errors = Partial<Record<ErrorKey, string>>;
 
 interface StageOptions {
   initialMode: Mode;
@@ -59,12 +61,24 @@ function validateDetails(name: string, email: string): Errors {
   return errors;
 }
 
-function validatePasswordStep(password: string, confirm: string): Errors {
+function validatePasswordStep(
+  password: string,
+  confirm: string,
+  terms: boolean,
+  privacy: boolean
+): Errors {
   const errors: Errors = {};
   if (password.length < 8) errors.password = "Eight characters or more";
+  else if (!/[A-Za-z]/.test(password) || !/\d/.test(password))
+    errors.password = "Use at least one letter and one number";
   if (confirm !== password) errors.confirm = "Passwords do not match";
+  if (!terms) errors.terms = "Accept the Terms & Conditions";
+  if (!privacy) errors.privacy = "Accept the Privacy Policy";
   return errors;
 }
+
+/** Validation order for the password step's first visible error. */
+const PASSWORD_STEP_ORDER: ErrorKey[] = ["password", "confirm", "terms", "privacy"];
 
 /* ---- the hook --------------------------------------------------------------------------------------- */
 
@@ -85,9 +99,12 @@ const reduced = () =>
  */
 export function useAuthStage({ initialMode, next: nextPath }: StageOptions) {
   const router = useRouter();
-  const { login, register } = useAuth();
+  const { login, register, status, user } = useAuth();
 
   const rootRef = useRef<HTMLDivElement>(null);
+  /** True once THIS stage started the session: its finale must play out
+   *  instead of being bounced by the authenticated-visitor redirect. */
+  const stageFlow = useRef(false);
 
   const [mode, setMode] = useState<Mode>(initialMode);
   const [step, setStep] = useState<Step>("details");
@@ -95,6 +112,8 @@ export function useAuthStage({ initialMode, next: nextPath }: StageOptions) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [terms, setTerms] = useState(false);
+  const [privacy, setPrivacy] = useState(false);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -156,7 +175,7 @@ export function useAuthStage({ initialMode, next: nextPath }: StageOptions) {
 
   /* -- helpers --------------------------------------------------------------------------------------- */
 
-  const fail = useCallback((id: FieldId, message: string) => {
+  const fail = useCallback((id: ErrorKey, message: string) => {
     setErrors((prev) => ({ ...prev, [id]: message }));
     setAnnounce(message);
     const root = rootRef.current;
@@ -233,11 +252,36 @@ export function useAuthStage({ initialMode, next: nextPath }: StageOptions) {
 
   const toggleShowPassword = useCallback(() => setShowPassword((s) => !s), []);
 
+  /** Terms & Privacy checkboxes: clearing their error the moment they're ticked. */
+  const setConsent = useCallback((key: ConsentKey, value: boolean) => {
+    setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
+    if (key === "terms") setTerms(value);
+    else setPrivacy(value);
+  }, []);
+
   const openDashboard = useCallback(() => {
     const role = finaleUser?.role;
     const dest = safeInternalPath(nextPath) ?? (role === "student" ? "/home" : "/dashboard");
     router.replace(dest);
   }, [finaleUser, nextPath, router]);
+
+  /* -- already signed in: the stage isn't for you --------------------------------
+   * Arriving at /login or /register with a live session bounces straight to
+   * `?next=` (or the role dashboard), so a second account can never be signed
+   * in over the first one without an explicit sign-out. Skipped when this
+   * stage started the session itself — that flow earns its finale. */
+  useEffect(() => {
+    if (finale || status !== "authenticated" || stageFlow.current) return;
+    const dest = safeInternalPath(nextPath) ?? (user?.role === "student" ? "/home" : "/dashboard");
+    router.replace(dest);
+  }, [finale, status, user, nextPath, router]);
+
+  /* -- the celebration has its moment, then the stage walks you to the dashboard -- */
+  useEffect(() => {
+    if (!finale) return;
+    const timer = window.setTimeout(() => openDashboard(), 3200);
+    return () => window.clearTimeout(timer);
+  }, [finale, openDashboard]);
 
   /** Server rejection → the right field (or one alert). */
   const applyLoginError = useCallback((error: unknown): void => {
@@ -289,11 +333,13 @@ export function useAuthStage({ initialMode, next: nextPath }: StageOptions) {
     setBusy("submitting");
     setAlert("");
     try {
+      stageFlow.current = true;
       const session = await login(loginEmail.trim(), loginPassword);
       setBusy("done");
       await wait(0.35);
       finish("login", session.user);
     } catch (error) {
+      stageFlow.current = false;
       setBusy("idle");
       applyLoginError(error);
     }
@@ -310,15 +356,16 @@ export function useAuthStage({ initialMode, next: nextPath }: StageOptions) {
       goStep("password");
       return;
     }
-    const found = validatePasswordStep(password, confirm);
-    if (Object.keys(found).length) {
-      fail((found.password ? "password" : "confirm") as FieldId, found[found.password ? "password" : "confirm"]!);
+    const found = validatePasswordStep(password, confirm, terms, privacy);
+    const first = PASSWORD_STEP_ORDER.find((key) => found[key]);
+    if (first) {
+      fail(first, found[first]!);
       return;
     }
     setBusy("submitting");
     setAlert("");
     try {
-      await register({ name: name.trim(), email: email.trim(), password });
+      await register({ name: name.trim(), email: email.trim(), password, termsAccepted: true });
     } catch (error) {
       setBusy("idle");
       if (error instanceof ApiError) {
@@ -339,16 +386,18 @@ export function useAuthStage({ initialMode, next: nextPath }: StageOptions) {
     // The account exists: sign straight in so the stage can finish on the
     // real session instead of a dead end.
     try {
+      stageFlow.current = true;
       const session = await login(email.trim(), password);
       setBusy("done");
       await wait(0.35);
       finish("signup", session.user);
     } catch {
+      stageFlow.current = false;
       // Session failed for an unexpected reason: the account is safe, so
       // hand off to the login page with its confirmation notice.
       router.replace("/login?registered=1");
     }
-  }, [busy, step, name, email, password, confirm, register, login, fail, goStep, finish, router]);
+  }, [busy, step, name, email, password, confirm, terms, privacy, register, login, fail, goStep, finish, router]);
 
   /** Enter in any field, or the primary button. */
   const next = useCallback(() => {
@@ -362,6 +411,7 @@ export function useAuthStage({ initialMode, next: nextPath }: StageOptions) {
     mode,
     step,
     values: { name, email, password, confirm, loginEmail, loginPassword },
+    consent: { terms, privacy },
     showPassword,
     errors,
     alert,
@@ -373,6 +423,7 @@ export function useAuthStage({ initialMode, next: nextPath }: StageOptions) {
     setAlert,
     setValue,
     setFocus,
+    setConsent,
     fail,
     goStep,
     toggle,

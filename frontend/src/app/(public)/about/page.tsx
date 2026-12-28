@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AuthCtaLink } from "@/components/auth/auth-cta";
 import { ButtonLink } from "@/components/ui/button";
 
 export const metadata: Metadata = {
@@ -118,9 +119,9 @@ export default function AboutPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <ButtonLink href="/register" size="lg" iconEnd="arrow-right">
+            <AuthCtaLink size="lg" iconEnd="arrow-right" authLabel="Open your dashboard">
               Create account
-            </ButtonLink>
+            </AuthCtaLink>
             <ButtonLink href="/courses" size="lg" variant="secondary">
               Browse catalog
             </ButtonLink>

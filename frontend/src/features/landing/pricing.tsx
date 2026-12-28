@@ -1,5 +1,6 @@
 import { Icon } from "@/components/ui/icon";
 import { ButtonLink } from "@/components/ui/button";
+import { AuthCtaLink } from "@/components/auth/auth-cta";
 
 /**
  * Honest pricing: free courses stay free, paid courses are one-time
@@ -100,9 +101,9 @@ export function PricingSection() {
             </ul>
 
             <div className="mt-7">
-              <ButtonLink href="/register" className="w-full">
+              <AuthCtaLink className="w-full" authLabel="Open your dashboard">
                 Create an account
-              </ButtonLink>
+              </AuthCtaLink>
             </div>
           </div>
         </div>

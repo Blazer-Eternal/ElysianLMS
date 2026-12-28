@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AuthCtaLink } from "@/components/auth/auth-cta";
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { FeaturedCourses } from "@/features/landing/featured-courses";
@@ -91,14 +92,14 @@ export default function LandingPage() {
               </p>
 
               <div className="rise rise-3 mt-8 flex flex-wrap gap-3">
-                <ButtonLink
-                  href="/register"
+                <AuthCtaLink
                   size="lg"
                   iconEnd="arrow-right"
+                  authLabel="Open your dashboard"
                   className="border-paper bg-paper text-pine hover:border-white hover:bg-white"
                 >
                   Create your account
-                </ButtonLink>
+                </AuthCtaLink>
                 <ButtonLink
                   href="/courses"
                   size="lg"
@@ -245,9 +246,9 @@ export default function LandingPage() {
       {/* -------------------------------- CTA -------------------------------- */}
       <section className="border-t border-line">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-center px-4 py-10 sm:px-6 lg:px-10">
-          <ButtonLink href="/register" size="lg" iconEnd="arrow-right">
+          <AuthCtaLink size="lg" iconEnd="arrow-right" authHref="/courses">
             Pick a course. Start today.
-          </ButtonLink>
+          </AuthCtaLink>
         </div>
       </section>
     </>

@@ -12,6 +12,9 @@ export interface UserProfile {
   avatarUrl: string | null;
   headline: string | null;
   bio: string | null;
+  phone: string | null;
+  country: string | null;
+  preferredLanguage: string | null;
   emailVerified: boolean;
   createdAt: Date;
 }
@@ -21,6 +24,9 @@ export interface UpdateProfileInput {
   headline?: string | null;
   bio?: string | null;
   avatarUrl?: string | null;
+  phone?: string | null;
+  country?: string | null;
+  preferredLanguage?: string | null;
 }
 
 export class UserServices {
@@ -36,6 +42,9 @@ export class UserServices {
       avatarUrl: row.avatarUrl,
       headline: row.headline,
       bio: row.bio,
+      phone: row.phone,
+      country: row.country,
+      preferredLanguage: row.preferredLanguage,
       emailVerified: row.emailVerified,
       createdAt: row.createdAt,
     };

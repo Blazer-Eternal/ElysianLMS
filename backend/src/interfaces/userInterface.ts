@@ -10,6 +10,10 @@ export interface InputUserInterface {
   avatarUrl?: string | null;
   headline?: string | null;
   bio?: string | null;
+  phone?: string | null;
+  country?: string | null;
+  preferredLanguage?: string | null;
+  termsAcceptedAt?: Date | null;
   isBanned?: boolean;
   emailVerified?: boolean;
   googleSub?: string | null;
@@ -22,6 +26,10 @@ export interface UserInterface extends InputUserInterface {
   avatarUrl: string | null;
   headline: string | null;
   bio: string | null;
+  phone: string | null;
+  country: string | null;
+  preferredLanguage: string | null;
+  termsAcceptedAt: Date | null;
   isBanned: boolean;
   emailVerified: boolean;
   googleSub: string | null;

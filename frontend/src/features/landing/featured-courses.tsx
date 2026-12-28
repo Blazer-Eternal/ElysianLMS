@@ -2,6 +2,7 @@
 
 import { useCatalog } from "@/features/catalog/queries";
 import { CourseCard } from "@/features/catalog/course-card";
+import { AuthCtaLink } from "@/components/auth/auth-cta";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState, Skeleton } from "@/components/ui/primitives";
 
@@ -53,9 +54,9 @@ export function FeaturedCourses() {
             title="The catalog is filling up"
             description="No courses have been published yet. Create an account and you will be first to see new releases."
             action={
-              <ButtonLink href="/register" variant="secondary" size="sm">
+              <AuthCtaLink variant="secondary" size="sm" authLabel="Open your dashboard">
                 Create an account
-              </ButtonLink>
+              </AuthCtaLink>
             }
           />
         ) : (
