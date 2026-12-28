@@ -21,3 +21,4 @@ export * from "./bookmarkInterface";
 export * from "./noteInterface";
 export * from "./notificationInterface";
 export * from "./certificateInterface";
+export * from "./instructorApplicationInterface";

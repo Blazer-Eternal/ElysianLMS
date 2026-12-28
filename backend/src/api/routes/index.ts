@@ -21,6 +21,7 @@ import notificationRoutes from "./notificationRoutes";
 import certificateRoutes from "./certificateRoutes";
 import quizRoutes from "./quizRoutes";
 import dashboardRoutes from "./dashboardRoutes";
+import instructorApplicationRoutes from "./instructorApplicationRoutes";
 
 const router = express.Router();
 
@@ -49,5 +50,6 @@ router.use("/", notificationRoutes);
 router.use("/", certificateRoutes);
 router.use("/", quizRoutes);
 router.use("/", dashboardRoutes);
+router.use("/", instructorApplicationRoutes);
 
 export default router;

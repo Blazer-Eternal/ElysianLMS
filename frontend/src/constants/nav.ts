@@ -42,7 +42,10 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     label: "Personal",
     roles: ["student"],
-    items: [{ label: "Orders", href: "/orders", icon: "bag" }],
+    items: [
+      { label: "Orders", href: "/orders", icon: "bag" },
+      { label: "Teach on Elysian", href: "/teach", icon: "send" },
+    ],
   },
 
   /* ------------------------------ teacher ---------------------------- */
@@ -75,7 +78,10 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     label: "User mgmt",
     roles: ["admin"],
-    items: [{ label: "Users", href: "/admin/users", icon: "users" }],
+    items: [
+      { label: "Users", href: "/admin/users", icon: "users" },
+      { label: "Applications", href: "/admin/applications", icon: "inbox" },
+    ],
   },
   {
     label: "Academic",

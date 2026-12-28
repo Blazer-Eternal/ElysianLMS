@@ -3,6 +3,7 @@ import { OrderStatusEnum } from "../enums/orderStatusEnum";
 import { JwtPayload } from "../interfaces";
 import {
   DashboardRepository,
+  InstructorApplicationRepository,
   ProgressRepository,
   SeriesRow,
   StudentCourseRow,
@@ -96,6 +97,7 @@ const percentOf = (part: number, whole: number): number =>
 export class DashboardServices {
   private dashboardRepository = new DashboardRepository();
   private progressRepository = new ProgressRepository();
+  private applicationRepository = new InstructorApplicationRepository();
 
   // ---------- Student ----------
 
@@ -563,6 +565,7 @@ export class DashboardServices {
       feedCourses,
       feedReviews,
       feedEnrollments,
+      pendingApplications,
     ] = await Promise.all([
       this.dashboardRepository.getPlatformTotals(),
       this.dashboardRepository.getCourseStatusCounts(),
@@ -586,6 +589,7 @@ export class DashboardServices {
       this.dashboardRepository.getRecentPublishedCourses(ACTIVITY_FEED_LIMIT),
       this.dashboardRepository.getRecentActivityReviews(ACTIVITY_FEED_LIMIT),
       this.dashboardRepository.getRecentEnrollmentEvents(ACTIVITY_FEED_LIMIT),
+      this.applicationRepository.countPending(),
     ]);
 
     const coursesByStatus: Record<string, number> = {
@@ -676,6 +680,13 @@ export class DashboardServices {
         label: "Courses awaiting approval",
         count: coursesByStatus[CourseStatusEnum.pending],
         href: "#review-queue",
+        severity: "attention",
+      },
+      {
+        key: "instructor-applications",
+        label: "Instructor applications",
+        count: pendingApplications,
+        href: "/admin/applications",
         severity: "attention",
       },
       {

@@ -19,3 +19,4 @@ export * from "./bookmarkServices";
 export * from "./noteServices";
 export * from "./notificationServices";
 export * from "./certificateServices";
+export * from "./instructorApplicationServices";

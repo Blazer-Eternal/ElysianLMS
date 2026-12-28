@@ -23,3 +23,4 @@ export * from "./bookmarkRepository";
 export * from "./noteRepository";
 export * from "./notificationRepository";
 export * from "./certificateRepository";
+export * from "./instructorApplicationRepository";

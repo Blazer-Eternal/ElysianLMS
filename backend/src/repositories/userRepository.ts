@@ -1,4 +1,5 @@
 import { RoleEnum } from "../enums/roleEnum";
+import { Transaction } from "sequelize";
 import { InputUserInterface, UserInterface } from "../interfaces";
 import Models from "../models";
 
@@ -32,8 +33,8 @@ export class UserRepository {
     return Models.Users.create(data);
   }
 
-  public async update(id: number, data: Partial<InputUserInterface>): Promise<void> {
-    await Models.Users.update(data, { where: { id } });
+  public async update(id: number, data: Partial<InputUserInterface>, transaction?: Transaction): Promise<void> {
+    await Models.Users.update(data, { where: { id }, transaction });
   }
 
   public async delete(id: number): Promise<boolean> {

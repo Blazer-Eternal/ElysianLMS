@@ -15,3 +15,4 @@ export * from "./noteValidator";
 export * from "./notificationValidator";
 export * from "./certificateValidator";
 export * from "./searchValidator";
+export * from "./instructorApplicationValidator";

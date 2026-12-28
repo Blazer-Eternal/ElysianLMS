@@ -20,6 +20,7 @@ import Bookmarks from "./bookmarkModel";
 import LessonNotes from "./noteModel";
 import Notifications from "./notificationModel";
 import Certificates from "./certificateModel";
+import InstructorApplications from "./instructorApplicationModel";
 
 // users 1 — * sessions
 Users.hasMany(Sessions, { foreignKey: "userId", onDelete: "CASCADE" });
@@ -128,3 +129,8 @@ Users.hasMany(Certificates, { foreignKey: "userId", as: "certificates", onDelete
 Certificates.belongsTo(Users, { foreignKey: "userId", as: "user" });
 Courses.hasMany(Certificates, { foreignKey: "courseId", as: "certificates", onDelete: "CASCADE" });
 Certificates.belongsTo(Courses, { foreignKey: "courseId", as: "course" });
+
+// users 1 — * instructor_applications (student -> teacher pipeline)
+Users.hasMany(InstructorApplications, { foreignKey: "userId", as: "applications", onDelete: "CASCADE" });
+InstructorApplications.belongsTo(Users, { foreignKey: "userId", as: "applicant" });
+InstructorApplications.belongsTo(Users, { foreignKey: "reviewedBy", as: "reviewer" });

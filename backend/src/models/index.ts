@@ -20,6 +20,7 @@ import Bookmarks from "./bookmarkModel";
 import LessonNotes from "./noteModel";
 import Notifications from "./notificationModel";
 import Certificates from "./certificateModel";
+import InstructorApplications from "./instructorApplicationModel";
 import "./associations";
 
 const Models = {
@@ -45,6 +46,7 @@ const Models = {
   LessonNotes,
   Notifications,
   Certificates,
+  InstructorApplications,
 };
 
 export default Models;
