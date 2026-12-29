@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useStudentDashboard } from "@/features/dashboards/queries";
 import { useMyCertificates } from "@/features/certificates/queries";
-import { BarChart } from "@/features/dashboards/charts";
+import { BarChart } from "@/components/charts";
 import {
   activityBars,
   bucketByDay,

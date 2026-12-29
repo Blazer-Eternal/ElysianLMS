@@ -14,7 +14,7 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { Badge, EmptyState } from "@/components/ui/primitives";
 import { Thumb } from "@/components/ui/thumb";
-import { TrendLine } from "@/features/dashboards/charts";
+import { TrendLine } from "@/components/charts";
 import CountUp from "@/components/bits/count-up";
 import { useToast } from "@/components/providers/toast-provider";
 import { apiClient, toApiError } from "@/lib/api-client";

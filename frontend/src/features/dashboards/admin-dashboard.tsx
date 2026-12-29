@@ -13,7 +13,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { Badge, EmptyState } from "@/components/ui/primitives";
-import { TrendLine } from "@/features/dashboards/charts";
+import { TrendLine } from "@/components/charts";
 import CountUp from "@/components/bits/count-up";
 import RubberSegment from "@/components/bits/rubber-segment";
 import { apiClient, toApiError } from "@/lib/api-client";
