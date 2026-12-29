@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="Illustrated desk seen from above with a notebook, pencil, ruler and cup">
+  <rect width="1600" height="1000" fill="#131410"/>
+  <rect x="48" y="40" width="1504" height="920" rx="28" fill="#1a1b16"/>
+  <circle cx="800" cy="500" r="430" stroke="#2f3027" stroke-width="2" fill="none"/>
+  <line x1="120" y1="920" x2="1480" y2="920" stroke="#2f3027" stroke-width="2"/>
+
+  <!-- index cards, top right -->
+  <g transform="rotate(-5 1320 228)">
+    <rect x="1200" y="150" width="240" height="156" rx="14" fill="#eaf1ec"/>
+  </g>
+  <g transform="rotate(6 1296 254)">
+    <rect x="1176" y="176" width="240" height="156" rx="14" fill="#f3f0e8"/>
+    <rect x="1206" y="214" width="120" height="10" rx="5" fill="#cfc9ba"/>
+    <rect x="1206" y="242" width="164" height="10" rx="5" fill="#e5e0d4"/>
+    <rect x="1206" y="270" width="92" height="10" rx="5" fill="#e5e0d4"/>
+  </g>
+
+  <!-- notebook -->
+  <g transform="rotate(-6 615 520)">
+    <rect x="380" y="190" width="470" height="660" rx="16" fill="#faf8f3"/>
+    <rect x="380" y="190" width="470" height="58" rx="16" fill="#23503f"/>
+    <g stroke="#e5e0d4" stroke-width="3" stroke-linecap="round">
+      <line x1="426" y1="322" x2="804" y2="322"/>
+      <line x1="426" y1="368" x2="804" y2="368"/>
+      <line x1="426" y1="414" x2="804" y2="414"/>
+      <line x1="426" y1="460" x2="804" y2="460"/>
+      <line x1="426" y1="506" x2="804" y2="506"/>
+      <line x1="426" y1="552" x2="804" y2="552"/>
+      <line x1="426" y1="598" x2="804" y2="598"/>
+      <line x1="426" y1="644" x2="804" y2="644"/>
+      <line x1="426" y1="690" x2="804" y2="690"/>
+      <line x1="426" y1="736" x2="804" y2="736"/>
+    </g>
+    <rect x="736" y="756" width="66" height="66" rx="12" fill="#9a6b16"/>
+  </g>
+
+  <!-- pencil -->
+  <g transform="rotate(30 1040 540)">
+    <rect x="1022" y="318" width="36" height="386" rx="8" fill="#f3f0e8"/>
+    <rect x="1022" y="318" width="36" height="44" rx="8" fill="#9c3a21"/>
+    <path d="M1022 700 h36 l-18 54 z" fill="#f6eedd"/>
+    <path d="M1035 740 h10 l-5 14 z" fill="#1b1b17"/>
+  </g>
+
+  <!-- cup -->
+  <circle cx="1250" cy="770" r="86" fill="#23503f"/>
+  <circle cx="1250" cy="770" r="58" fill="#16362a"/>
+  <path d="M1334 744 a40 40 0 0 1 0 56" stroke="#23503f" stroke-width="18" stroke-linecap="round" fill="none"/>
+
+  <!-- ruler -->
+  <g transform="rotate(-14 500 880)">
+    <rect x="270" y="856" width="452" height="46" rx="8" fill="#f6eedd"/>
+    <g stroke="#1b1b17" stroke-width="3" stroke-linecap="round">
+      <line x1="316" y1="860" x2="316" y2="894"/>
+      <line x1="356" y1="860" x2="356" y2="882"/>
+      <line x1="396" y1="860" x2="396" y2="894"/>
+      <line x1="436" y1="860" x2="436" y2="882"/>
+      <line x1="476" y1="860" x2="476" y2="894"/>
+      <line x1="516" y1="860" x2="516" y2="882"/>
+      <line x1="556" y1="860" x2="556" y2="894"/>
+      <line x1="596" y1="860" x2="596" y2="882"/>
+      <line x1="636" y1="860" x2="636" y2="894"/>
+      <line x1="676" y1="860" x2="676" y2="882"/>
+    </g>
+  </g>
+
+  <!-- quiet accents -->
+  <rect x="196" y="176" width="46" height="46" rx="10" fill="#e08b6d" transform="rotate(-8 219 199)"/>
+  <circle cx="304" cy="272" r="10" fill="#8fc3a8"/>
+  <circle cx="1502" cy="444" r="13" fill="#d9a94f"/>
+  <circle cx="1446" cy="504" r="7" fill="#faf8f3" fill-opacity="0.5"/>
+  <circle cx="156" cy="588" r="8" fill="#d9a94f" fill-opacity="0.85"/>
+  <rect x="1420" y="600" width="34" height="34" rx="8" fill="#8fc3a8" fill-opacity="0.8" transform="rotate(12 1437 617)"/>
+</svg>

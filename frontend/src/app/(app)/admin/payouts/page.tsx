@@ -169,7 +169,7 @@ export default function AdminPayoutsPage() {
               ]}
             >
               Accrual without settlement is deliberately read-only: a
-              "pay" button that moves no money would be theater. The
+              pay button that moves no money would be theater. The
               ledger wave adds the split rules, the threshold and the run
               queue, and this page becomes the place they execute.
             </WaveNotice>

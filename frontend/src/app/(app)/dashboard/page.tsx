@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/features/auth/auth-provider";
 import { TeacherDashboard } from "@/features/dashboards/teacher-dashboard";
-import { AdminDashboard } from "@/features/dashboards/admin-dashboard";
+import { AdminConsole } from "@/features/admin/dashboard/admin-console";
 import { DashboardSkeleton } from "@/features/dashboards/dashboard-bits";
 import { PageContainer } from "@/components/layout/page";
 
@@ -26,7 +26,7 @@ export default function DashboardPage() {
 
   return (
     <PageContainer>
-      {user.role === "admin" ? <AdminDashboard /> : <TeacherDashboard />}
+      {user.role === "admin" ? <AdminConsole /> : <TeacherDashboard />}
     </PageContainer>
   );
 }

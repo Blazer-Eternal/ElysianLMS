@@ -36,8 +36,8 @@ export default function AdminCertificatesPage() {
         >
           The issuance path itself works end to end today: complete the
           lessons, pass the final assessment, receive the certificate in
-          your own dashboard. Only the administrator's view over other
-          people's certificates is missing.
+          your own dashboard. Only the administrator&apos;s view over other
+          people&apos;s certificates is missing.
         </WaveNotice>
       </AdminSection>
     </AdminGate>

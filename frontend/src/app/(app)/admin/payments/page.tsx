@@ -215,7 +215,7 @@ export default function AdminPaymentsPage() {
               ]}
             >
               Today an admin confirms a payment by hand against the
-              gateway's own dashboard, which is why every order action
+              gateway&apos;s own dashboard, which is why every order action
               writes an audit note. Webhooks remove that step entirely.
             </WaveNotice>
           </>

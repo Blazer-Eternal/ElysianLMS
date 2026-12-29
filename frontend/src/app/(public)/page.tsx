@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AuthCtaLink } from "@/components/auth/auth-cta";
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { HalftoneReveal, LineSidebar, ScrollExpand } from "@/components/bits";
 import { FeaturedCourses } from "@/features/landing/featured-courses";
 import { CategoryIndex } from "@/features/landing/category-index";
 import { OutcomesSection } from "@/features/landing/outcomes";
@@ -54,15 +55,22 @@ export default function LandingPage() {
           supporting copy and CTAs below the images. */}
       <section className="border-b border-line">
         <div className="relative isolate overflow-hidden">
-          <img
-            src="/hero1.webp"
-            alt=""
-            aria-hidden="true"
-            width={860}
-            height={573}
-            className="absolute inset-0 h-full w-full object-cover"
-            fetchPriority="high"
-          />
+          {/* Halftone plate: the study photograph printed as ink dots,
+              revealed once on load and then held still (no wander, no
+              click burst) so the headline always sits on a calm surface. */}
+          <div className="absolute inset-0" aria-hidden="true">
+            <HalftoneReveal
+              src="/hero1.webp"
+              mode="duotone"
+              inkColor="#16362a"
+              accentColor="#faf8f3"
+              paperColor="#131410"
+              cellSize={7}
+              intro
+              wander={false}
+              clickBurst={false}
+            />
+          </div>
           {/* Flat tint for legibility: one solid wash, never a gradient */}
           <div className="absolute inset-0 bg-[#131410]/60" aria-hidden="true" />
 

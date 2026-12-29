@@ -9,8 +9,7 @@ import {
 } from "@/features/admin/section";
 import { useAdminDashboard } from "@/features/dashboards/queries";
 import { Badge, ErrorState, Skeleton } from "@/components/ui/primitives";
-import { Icon, type IconName } from "@/components/ui/icon";
-import { cn } from "@/lib/utils";
+import { Icon } from "@/components/ui/icon";
 
 /**
  * What each role can actually do — read off the route guards that

@@ -189,7 +189,7 @@ export default function AdminReviewsPage() {
               Reviews are stored per course and the API only reads them
               through that course, so there is no platform-wide list to
               moderate yet. The reporting wave adds the flattened review
-              feed this page's queue needs.
+              feed this page&apos;s queue needs.
             </WaveNotice>
           </>
         )}

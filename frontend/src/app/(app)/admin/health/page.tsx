@@ -62,7 +62,10 @@ export default function AdminHealthPage() {
   const ping = useHealthPing();
   const dashboard = useAdminDashboard();
 
-  const checks = dashboard.data?.systemHealth ?? [];
+  const checks = useMemo(
+    () => dashboard.data?.systemHealth ?? [],
+    [dashboard.data]
+  );
   const flags = dashboard.data?.riskFlags;
 
   const summary = useMemo(() => {
