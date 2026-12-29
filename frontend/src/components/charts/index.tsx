@@ -632,14 +632,23 @@ export function PieChart({
   const inner = 48;
   const cx = 88;
   const cy = 88;
-  let cursor = -Math.PI / 2;
+
+  // Angle offsets as prefix sums — each slice starts where the previous
+  // one ended, without a mutable accumulator inside the render pass.
+  // A zero-value slice still keeps its hairline (0.001 rad) so the
+  // legend stays honest.
+  const spans = data.map((datum) =>
+    Math.max((datum.value / total) * Math.PI * 2, 0.001)
+  );
+  const starts = spans.reduce<number[]>((acc, _span, index) =>
+    index === 0
+      ? [-Math.PI / 2]
+      : acc.concat((acc[index - 1] ?? 0) + (spans[index - 1] ?? 0)),
+  []);
 
   const slices = data.map((datum, index) => {
-    const span = (datum.value / total) * Math.PI * 2;
-    // A zero-value slice still needs a hairline so the legend stays honest.
-    const a0 = cursor;
-    const a1 = cursor + Math.max(span, 0.001);
-    cursor = a1;
+    const a0 = starts[index] ?? -Math.PI / 2;
+    const a1 = a0 + (spans[index] ?? 0.001);
     const mid = (a0 + a1) / 2;
     const lift = hover === index ? 5 : 0;
     return {

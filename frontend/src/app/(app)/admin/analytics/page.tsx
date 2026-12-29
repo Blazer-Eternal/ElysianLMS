@@ -25,7 +25,7 @@ import {
 import { ErrorState, Skeleton } from "@/components/ui/primitives";
 import { toApiError } from "@/lib/api-client";
 import { cn, formatPrice, formatDate } from "@/lib/utils";
-import type { AdminDashboard, AdminRange, AdminDatePoint } from "@/types/dashboard";
+import type { AdminRange, AdminDatePoint, AdminRevenuePoint } from "@/types/dashboard";
 
 /**
  * The platform's numbers page. Six chart families live here on purpose:
@@ -65,8 +65,16 @@ function toLine(points: AdminDatePoint[], format?: (v: number) => string): LineP
   }));
 }
 
-/** ISO weekday,0 = Sunday. Groups a flat series into a repeating cycle. */
-function byWeekday(points: AdminDatePoint[]): LinePoint[] {
+/** Revenue arrives as gross/refunded/net triples; the trend plots net. */
+function toNetLine(points: AdminRevenuePoint[]): LinePoint[] {
+  return points.map((point) => ({
+    label: shortDate(point.date),
+    value: point.net,
+    hint: `${formatDate(point.date)}: ${formatPrice(point.net)} net · ${formatPrice(point.refunded)} refunded`,
+  }));
+}
+
+/** ISO weekday,0 = Sunday. Groups a flat series into a repeating cycle. */function byWeekday(points: AdminDatePoint[]): LinePoint[] {
   const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const buckets = Array.from({ length: 7 }, () => 0);
   points.forEach((point) => {
@@ -244,7 +252,7 @@ export default function AdminAnalyticsPage() {
                 subtitle={`Day by day across the last ${RANGES.find((r) => r.key === range)?.label}.`}
               >
                 <TrendLine
-                  data={toLine(data.analytics.revenue, (v) => formatPrice(v))}
+                  data={toNetLine(data.analytics.revenue)}
                   format={(v) => formatPrice(v)}
                   ariaLabel="Net revenue trend"
                 />

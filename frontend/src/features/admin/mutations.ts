@@ -85,6 +85,79 @@ export function useOrderMutations() {
   return { confirm, fail, refund };
 }
 
+/* -------------------------------- courses -------------------------------- */
+
+/**
+ * Status moderation for the review queue. Admins may move any course
+ * through the pipeline; a note rides along when the move is a rejection
+ * so the owner sees why.
+ */
+export function useCourseModeration() {
+  const queryClient = useQueryClient();
+  const onError = useNotifyError();
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    queryClient.invalidateQueries({ queryKey: ["course"] });
+    queryClient.invalidateQueries({ queryKey: ["courses"] });
+  };
+
+  const setStatus = useMutation({
+    mutationFn: ({
+      id,
+      status,
+      note,
+    }: {
+      id: number;
+      status: "draft" | "pending" | "published" | "rejected" | "archived";
+      note?: string;
+    }) =>
+      sendVoid({
+        method: "PATCH",
+        url: `/course/${id}/status`,
+        data: { status, ...(note ? { note } : {}) },
+      }),
+    onSuccess: invalidate,
+    onError,
+  });
+
+  return { setStatus };
+}
+
+/* ----------------------------- enrollments ----------------------------- */
+
+/** Admin comp/scholarship grants: a seat handed to a named account. */
+export function useEnrollmentGrants() {
+  const queryClient = useQueryClient();
+  const onError = useNotifyError();
+
+  return useMutation({
+    mutationFn: ({ userId, courseId }: { userId: number; courseId: number }) =>
+      sendVoid({ method: "POST", url: "/enrollment/grant", data: { userId, courseId } }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["enrollments"] });
+    },
+    onError,
+  });
+}
+
+/* ----------------------------- notifications ----------------------------- */
+
+/** Admin broadcast: fanned out server-side to the chosen audience. */
+export function useBroadcast() {
+  const onError = useNotifyError();
+
+  return useMutation({
+    mutationFn: (data: {
+      title: string;
+      body?: string;
+      link?: string;
+      audience: "all" | "students" | "teachers";
+    }) => sendVoid({ method: "POST", url: "/notification", data }),
+    onError,
+  });
+}
+
 /* ------------------------------- categories ------------------------------- */
 
 export function useCategoryMutations() {
