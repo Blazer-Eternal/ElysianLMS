@@ -152,7 +152,7 @@ export default function AdminTeachersPage() {
                 label="Average rating"
                 value={
                   (dashboard.data?.analytics.averageRating ?? 0) > 0
-                    ? dashboard.data!.analytics.averageRating.toFixed(1)
+                    ? (dashboard.data?.analytics.averageRating ?? 0).toFixed(1)
                     : "—"
                 }
                 hint={`${totals?.reviews ?? 0} reviews written`}
