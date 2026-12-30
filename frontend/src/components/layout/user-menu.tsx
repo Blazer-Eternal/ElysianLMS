@@ -73,7 +73,7 @@ export function UserMenu({
       >
         <Monogram name={user.name} />
         {!compact && !iconOnly ? (
-          <span className="hidden text-left leading-tight sm:block">
+          <span className="hidden text-left leading-tight lg:block">
             <span className="block max-w-32 truncate text-sm font-medium text-ink">
               {user.name}
             </span>

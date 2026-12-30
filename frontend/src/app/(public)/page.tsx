@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { AuthCtaLink } from "@/components/auth/auth-cta";
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { HalftoneReveal, LineSidebar, ScrollExpand } from "@/components/bits";
+import { HalftoneReveal, ScrollExpand } from "@/components/bits";
+import { StepIndex } from "@/features/landing/step-index";
 import { FeaturedCourses } from "@/features/landing/featured-courses";
 import { CategoryIndex } from "@/features/landing/category-index";
 import { OutcomesSection } from "@/features/landing/outcomes";
@@ -66,13 +67,15 @@ export default function LandingPage() {
               accentColor="#faf8f3"
               paperColor="#131410"
               cellSize={7}
+              contrast={1.2}
+              invert
               intro
               wander={false}
               clickBurst={false}
             />
           </div>
           {/* Flat tint for legibility: one solid wash, never a gradient */}
-          <div className="absolute inset-0 bg-[#131410]/60" aria-hidden="true" />
+          <div className="absolute inset-0 bg-[#131410]/55" aria-hidden="true" />
 
           <div className="relative mx-auto grid w-full max-w-6xl gap-10 px-4 pt-16 pb-16 sm:px-6 lg:min-h-[86vh] lg:grid-cols-[1.06fr_0.94fr] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:px-10 lg:pt-24 lg:pb-24">
             {/* Headline over the photograph */}
@@ -144,6 +147,10 @@ export default function LandingPage() {
               Nothing hidden, nothing gamified. You always know where you
               stand in a course.
             </p>
+
+            <nav aria-label="Steps on this page" className="mt-8">
+              <StepIndex />
+            </nav>
           </div>
 
           <ol className="flex flex-col">
@@ -170,7 +177,10 @@ export default function LandingPage() {
               ],
             ].map(([index, title, text], step) => (
               <Reveal as="li" key={index} delay={step * 70} className="rule-top mt-8 first:mt-0">
-                <div className="grid gap-x-6 gap-y-2 sm:grid-cols-[3rem_1fr]">
+                <div
+                  id={`how-step-${step}`}
+                  className="grid gap-x-6 gap-y-2 scroll-mt-28 sm:grid-cols-[3rem_1fr]"
+                >
                   <span className="font-mono text-sm text-pine">{index}</span>
                   <div>
                     <h3 className="font-display text-xl font-semibold text-ink">{title}</h3>
@@ -237,6 +247,32 @@ export default function LandingPage() {
             </ul>
           </Reveal>
         </div>
+      </section>
+
+      {/* --------------------------- The workspace -------------------------- */}
+      {/* Full-bleed interlude: a plate that opens from card to page as the
+          window scrolls, carrying the workspace promise in one line. The
+          stage is deliberately dark in both themes, bookending the hero. */}
+      <section className="border-b border-line">
+        <ScrollExpand
+          src="/desk-plate.svg"
+          alt="Illustrated desk from above: notebook, pencil, ruler and cup"
+          title="Everything in its place."
+          scrollHint="Scroll to open"
+          useWindowScroll
+          scrollDistance={1}
+          holdDistance={0.3}
+          startWidth={46}
+          startHeight={56}
+          startRadius={24}
+          overlayScrim={0.55}
+          className="bg-[#131410] [&_.scroll-expand__stage]:bg-[#131410]"
+        >
+          <p className="max-w-2xl text-lg leading-8 text-[#faf8f3] [text-shadow:0_2px_18px_rgba(0,0,0,0.65)]">
+            Enrollments, orders, notes, bookmarks and certificates, with your
+            resume point in every course. One surface, nothing to hunt for.
+          </p>
+        </ScrollExpand>
       </section>
 
       {/* ----------------------------- Instructors --------------------------- */}
