@@ -226,6 +226,103 @@ export function PasswordEye({ show, onToggle }: { show: boolean; onToggle: () =>
   );
 }
 
+/* ---- role picker ------------------------------------------------------------------------------------- */
+
+/** The signup intent switch. No admin option exists here by design:
+ *  privileges are granted by review, never chosen at account creation. */
+export function RoleSegment({
+  role,
+  onChange,
+}: {
+  role: "student" | "teacher";
+  onChange: (role: "student" | "teacher") => void;
+}) {
+  const opts = [
+    { id: "student" as const, label: "Learn", hint: "Student account", icon: "cap" as const },
+    { id: "teacher" as const, label: "Teach", hint: "Apply to instruct", icon: "send" as const },
+  ];
+  return (
+    <div className="su-role" role="radiogroup" aria-label="I am here to">
+      {opts.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          role="radio"
+          aria-checked={role === o.id}
+          data-on={role === o.id ? "" : undefined}
+          className="su-role__opt"
+          onClick={() => onChange(o.id)}
+        >
+          <span className="su-role__icon" aria-hidden>
+            <Icon name={o.icon} size={15} strokeWidth={2.1} />
+          </span>
+          <span className="su-role__text">
+            <strong>{o.label}</strong>
+            <small>{o.hint}</small>
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ---- multiline field --------------------------------------------------------------------------------- */
+
+export interface AreaFieldProps {
+  id: FieldId;
+  label: string;
+  value: string;
+  rows?: number;
+  error?: string;
+  optional?: boolean;
+  focused: boolean;
+  finale: boolean;
+  onFocus: (id: FieldId) => void;
+  onBlur: (id: FieldId) => void;
+  onChange: (id: FieldId, value: string) => void;
+}
+
+/** A labelled textarea in the stage's field language: mono label above,
+ *  the box takes the accent line on focus and clay on error. */
+export function AreaField({
+  id,
+  label,
+  value,
+  rows = 3,
+  error,
+  optional,
+  focused: focusedProp,
+  finale,
+  onFocus,
+  onBlur,
+  onChange,
+}: AreaFieldProps) {
+  const focused = focusedProp && !finale;
+  return (
+    <div
+      className="su-field su-field--area"
+      data-part={`field-${id}`}
+      data-focus={focused ? "" : undefined}
+      data-error={error ? "" : undefined}
+    >
+      <label htmlFor={`su-${id}`} className="su-field__static">
+        <span className={error ? "text-clay" : undefined}>{error ?? label}</span>
+        {optional && !error ? <span className="su-field__optional">optional</span> : null}
+      </label>
+      <textarea
+        id={`su-${id}`}
+        className="su-textarea"
+        rows={rows}
+        value={value}
+        spellCheck={false}
+        onFocus={() => onFocus(id)}
+        onBlur={() => onBlur(id)}
+        onChange={(e) => onChange(id, e.target.value)}
+      />
+    </div>
+  );
+}
+
 /* ---- buttons ----------------------------------------------------------------------------------------- */
 
 export function PrimaryButton({

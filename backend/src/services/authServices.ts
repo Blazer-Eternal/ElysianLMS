@@ -3,12 +3,18 @@ import jwt from "jsonwebtoken";
 import {
   accessTokenTtl,
   clientUrl,
+  Database,
   jwtSecret,
   refreshTokenTtl,
   resetTokenTtl,
 } from "../config";
 import { RoleEnum } from "../enums/roleEnum";
-import { PasswordResetTokenRepository, SessionRepository, UserRepository } from "../repositories";
+import {
+  InstructorApplicationRepository,
+  PasswordResetTokenRepository,
+  SessionRepository,
+  UserRepository,
+} from "../repositories";
 import { AppError, generateSecureToken, hashToken, ttlToDate } from "../utils";
 import { EmailServices } from "./emailServices";
 
@@ -19,27 +25,71 @@ export class AuthServices {
   private userRepository = new UserRepository();
   private sessionRepository = new SessionRepository();
   private passwordResetTokenRepository = new PasswordResetTokenRepository();
+  private applicationRepository = new InstructorApplicationRepository();
 
-  // Signup always creates a student
+  // Signup creates a student account. Choosing the teacher intent also
+  // files a pending instructor application in the SAME transaction, so
+  // the applicant can never exist without the admin seeing their file:
+  // the account only gains teaching powers when an admin approves and
+  // the application service promotes the role. No payload can grant a
+  // role above student — that decision lives exclusively in the admin
+  // review pipeline.
   public async signup(data: {
     name: string;
     email: string;
     password: string;
     termsAccepted: boolean;
+    role?: "student" | "teacher";
+    phone?: string;
+    country?: string;
+    preferredLanguage?: string;
+    avatarUrl?: string;
+    application?: {
+      headline: string;
+      expertise: string;
+      qualifications: string;
+      note?: string | null;
+    };
   }) {
     if (await this.userRepository.findByEmail(data.email)) {
       throw new AppError(409, `User with email ${data.email} already exists!`);
     }
 
+    const wantsToTeach = data.role === "teacher" && !!data.application;
     const passwordHash = await bcrypt.hash(data.password, 12);
-    return this.userRepository.create({
-      name: data.name,
-      email: data.email,
-      passwordHash,
-      role: RoleEnum.student,
-      // The route's validator already forced termsAccepted === true; store
-      // the acceptance moment so the legal record lives with the account.
-      termsAcceptedAt: data.termsAccepted ? new Date() : null,
+
+    return Database.sequelize.transaction(async (t) => {
+      const user = await this.userRepository.create(
+        {
+          name: data.name,
+          email: data.email,
+          passwordHash,
+          role: RoleEnum.student,
+          // The route's validator already forced termsAccepted === true; store
+          // the acceptance moment so the legal record lives with the account.
+          termsAcceptedAt: data.termsAccepted ? new Date() : null,
+          phone: data.phone ?? null,
+          country: data.country ?? null,
+          preferredLanguage: data.preferredLanguage ?? null,
+          avatarUrl: data.avatarUrl ?? null,
+        },
+        t
+      );
+
+      if (wantsToTeach && data.application) {
+        await this.applicationRepository.create(
+          {
+            userId: user.id,
+            headline: data.application.headline,
+            expertise: data.application.expertise,
+            qualifications: data.application.qualifications,
+            note: data.application.note ?? null,
+          },
+          t
+        );
+      }
+
+      return user;
     });
   }
 

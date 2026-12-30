@@ -23,6 +23,16 @@ interface AuthContextValue {
     email: string;
     password: string;
     termsAccepted: boolean;
+    role?: "student" | "teacher";
+    phone?: string;
+    country?: string;
+    preferredLanguage?: string;
+    application?: {
+      headline: string;
+      expertise: string;
+      qualifications: string;
+      note?: string;
+    };
   }) => Promise<string>;
   logout: () => Promise<void>;
   /** Merge fields into the live session user (profile edits) and persist them. */

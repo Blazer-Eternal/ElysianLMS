@@ -29,8 +29,8 @@ export class UserRepository {
     return rows.map((row) => row.id);
   }
 
-  public async create(data: InputUserInterface): Promise<UserInterface> {
-    return Models.Users.create(data);
+  public async create(data: InputUserInterface, transaction?: Transaction): Promise<UserInterface> {
+    return Models.Users.create(data, { transaction });
   }
 
   public async update(id: number, data: Partial<InputUserInterface>, transaction?: Transaction): Promise<void> {

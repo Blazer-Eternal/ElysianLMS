@@ -8,9 +8,9 @@ import { safeInternalPath } from "@/lib/utils";
 import { COL_W, COL_X, PAGE_H, PAGE_W } from "./layout";
 import { enterPage, placeDone, placePanel } from "./choreography";
 import { Panel } from "./panel";
-import { DrawCheck, Field, Logo, ModeSwitch, PasswordEye, PrimaryButton, Stepper } from "./parts";
+import { DrawCheck, Field, Logo, ModeSwitch, PasswordEye, PrimaryButton, RoleSegment, AreaField, Stepper } from "./parts";
 import { CONFETTI, spring } from "./tokens";
-import { STEP_LABELS, STEPS, useAuthStage, WIDE, type FieldId, type Mode, type StageFlow } from "./use-auth-stage";
+import { STEP_LABELS, stepsFor, useAuthStage, WIDE, type FieldId, type Mode, type StageFlow } from "./use-auth-stage";
 
 /**
  * The auth stage: a 1200×742 theatre that scales to fit any viewport on
@@ -26,6 +26,7 @@ const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : use
 /** Step panels: constant per index so React never fights gsap's inline styles. */
 const STEP_STYLES: CSSProperties[] = [
   { visibility: "visible", opacity: 1 },
+  { visibility: "hidden", opacity: 0 },
   { visibility: "hidden", opacity: 0 },
 ];
 

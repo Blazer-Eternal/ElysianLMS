@@ -32,6 +32,18 @@ export async function register(input: {
   email: string;
   password: string;
   termsAccepted: boolean;
+  /** Signup intent: "teacher" files an instructor application for admin
+   *  review in the same request; the account still starts as a student. */
+  role?: "student" | "teacher";
+  phone?: string;
+  country?: string;
+  preferredLanguage?: string;
+  application?: {
+    headline: string;
+    expertise: string;
+    qualifications: string;
+    note?: string;
+  };
 }): Promise<string> {
   return sendVoid({ method: "POST", url: "/auth/signup", data: input });
 }

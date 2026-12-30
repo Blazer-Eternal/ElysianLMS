@@ -12,14 +12,24 @@ import { shake, slidePanel, stepChange, takeover } from "./choreography";
 /* ---- types ------------------------------------------------------------------------------------------ */
 
 export type Mode = "login" | "signup";
-export type Step = "details" | "password";
+/** Signup intent. admin is intentionally absent: privilege is granted only
+ *  by an admin decision, never chosen at signup. */
+export type SignupRole = "student" | "teacher";
+export type Step = "details" | "password" | "application";
 export type FieldId =
   | "name"
   | "email"
   | "password"
   | "confirm"
   | "login-email"
-  | "login-password";
+  | "login-password"
+  | "phone"
+  | "country"
+  | "language"
+  | "headline"
+  | "expertise"
+  | "qualifications"
+  | "note";
 export type Finale = "login" | "signup" | null;
 export type Busy = "idle" | "submitting" | "done";
 
@@ -29,9 +39,18 @@ export interface FinaleUser {
   role: string;
 }
 
-export const STEPS: Step[] = ["details", "password"];
-export const STEP_LABELS = ["Details", "Password"];
+/** The student path stops at password; the teacher path adds the
+ *  application the admin reviews before the account may teach. */
+export function stepsFor(role: SignupRole): Step[] {
+  return role === "teacher" ? ["details", "password", "application"] : ["details", "password"];
+}
+export const STEP_LABELS: Record<Step, string> = {
+  details: "Details",
+  password: "Password",
+  application: "Application",
+};
 export const EMAIL_RULE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const PHONE_RULE = /^[+0-9][0-9\s().-]{4,29}$/;
 
 export type ConsentKey = "terms" | "privacy";
 type ErrorKey = FieldId | ConsentKey;
@@ -54,10 +73,21 @@ function validateCredentials(email: string, password: string): Errors {
   return errors;
 }
 
-function validateDetails(name: string, email: string): Errors {
+function validateDetails(values: {
+  name: string;
+  email: string;
+  phone: string;
+  country: string;
+  language: string;
+}): Errors {
   const errors: Errors = {};
-  if (!name.trim()) errors.name = "Enter your name";
-  if (!EMAIL_RULE.test(email.trim())) errors.email = "Enter a valid email address";
+  if (!values.name.trim()) errors.name = "Enter your name";
+  if (!EMAIL_RULE.test(values.email.trim())) errors.email = "Enter a valid email address";
+  // Optional fields only validate when actually used; blank means "skip".
+  const phone = values.phone.trim();
+  if (phone && !PHONE_RULE.test(phone)) errors.phone = "Enter a valid phone number";
+  if (values.country.trim().length > 80) errors.country = "Keep it under 80 characters";
+  if (values.language.trim().length > 40) errors.language = "Keep it under 40 characters";
   return errors;
 }
 
@@ -79,6 +109,28 @@ function validatePasswordStep(
 
 /** Validation order for the password step's first visible error. */
 const PASSWORD_STEP_ORDER: ErrorKey[] = ["password", "confirm", "terms", "privacy"];
+
+/** The teaching application mirrors the backend rules so the reviewer
+ *  never receives a thin file the server would have rejected anyway. */
+function validateApplication(values: {
+  headline: string;
+  expertise: string;
+  qualifications: string;
+  note: string;
+}): Errors {
+  const errors: Errors = {};
+  const headline = values.headline.trim();
+  const expertise = values.expertise.trim();
+  const qualifications = values.qualifications.trim();
+  if (headline.length < 3) errors.headline = "Say what you will teach (3+ characters)";
+  if (expertise.length < 3) errors.expertise = "List your areas of expertise";
+  if (qualifications.length < 20)
+    errors.qualifications = "Describe your background in at least 20 characters";
+  if (values.note.length > 1000) errors.note = "Keep it under 1000 characters";
+  return errors;
+}
+
+const APPLICATION_ORDER: ErrorKey[] = ["headline", "expertise", "qualifications", "note"];
 
 /* ---- the hook --------------------------------------------------------------------------------------- */
 
@@ -108,12 +160,20 @@ export function useAuthStage({ initialMode, next: nextPath }: StageOptions) {
 
   const [mode, setMode] = useState<Mode>(initialMode);
   const [step, setStep] = useState<Step>("details");
+  const [role, setRoleState] = useState<SignupRole>("student");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [terms, setTerms] = useState(false);
   const [privacy, setPrivacy] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [country, setCountry] = useState("");
+  const [language, setLanguage] = useState("");
+  const [headline, setHeadline] = useState("");
+  const [expertise, setExpertise] = useState("");
+  const [qualifications, setQualifications] = useState("");
+  const [note, setNote] = useState("");
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -209,10 +269,41 @@ export function useAuthStage({ initialMode, next: nextPath }: StageOptions) {
         case "login-password":
           setLoginPassword(value);
           break;
+        case "phone":
+          setPhone(value);
+          break;
+        case "country":
+          setCountry(value);
+          break;
+        case "language":
+          setLanguage(value);
+          break;
+        case "headline":
+          setHeadline(value);
+          break;
+        case "expertise":
+          setExpertise(value);
+          break;
+        case "qualifications":
+          setQualifications(value);
+          break;
+        case "note":
+          setNote(value);
+          break;
       }
     },
     [clearFieldError]
   );
+
+  /** Signup intent: switches the step list (teacher adds the application)
+   *  and the live preview card in one move. */
+  const setRole = useCallback((next: SignupRole) => {
+    setRoleState(next);
+    // Never strand the user on a step their role doesn't have.
+    setStep((current) => (stepsFor(next).includes(current) ? current : "details"));
+    setErrors({});
+    setAnnounce(next === "teacher" ? "Teaching account" : "Student account");
+  }, []);
 
   const goStep = useCallback(
     (to: Step) => {
@@ -222,9 +313,12 @@ export function useAuthStage({ initialMode, next: nextPath }: StageOptions) {
       setStep(to);
       setErrors({});
       setAlert("");
-      setAnnounce(`Step ${STEPS.indexOf(to) + 1} of ${STEPS.length}: ${to === "details" ? "Details" : "Password"}`);
+      const steps = stepsFor(role);
+      setAnnounce(
+        `Step ${steps.indexOf(to) + 1} of ${steps.length}: ${STEP_LABELS[to]}`
+      );
     },
-    [step]
+    [step, role]
   );
 
   /** Log in ⇄ Sign up: the panel sweeps across the stage (wide) or the card crossfades (narrow). */
@@ -260,10 +354,17 @@ export function useAuthStage({ initialMode, next: nextPath }: StageOptions) {
   }, []);
 
   const openDashboard = useCallback(() => {
-    const role = finaleUser?.role;
-    const dest = safeInternalPath(nextPath) ?? (role === "student" ? "/home" : "/dashboard");
+    // A teacher-intent signup lands on /teach, where the applicant sees
+    // their file waiting for the admin's decision instead of a plain
+    // student home that hides the review entirely.
+    if (finale === "signup" && role === "teacher") {
+      router.replace(safeInternalPath(nextPath) ?? "/teach");
+      return;
+    }
+    const dest =
+      safeInternalPath(nextPath) ?? (finaleUser?.role === "student" ? "/home" : "/dashboard");
     router.replace(dest);
-  }, [finaleUser, nextPath, router]);
+  }, [finale, role, finaleUser, nextPath, router]);
 
   /* -- already signed in: the stage isn't for you --------------------------------
    * Arriving at /login or /register with a live session bounces straight to
@@ -348,24 +449,60 @@ export function useAuthStage({ initialMode, next: nextPath }: StageOptions) {
   const submitSignup = useCallback(async () => {
     if (busy !== "idle") return;
     if (step === "details") {
-      const found = validateDetails(name, email);
+      const found = validateDetails({ name, email, phone, country, language });
+      const first = (found.name ? "name" : found.email ? "email" : found.phone ? "phone" : found.country ? "country" : "language") as FieldId;
       if (Object.keys(found).length) {
-        fail((found.name ? "name" : "email") as FieldId, found[found.name ? "name" : "email"]!);
+        fail(first, found[first]!);
         return;
       }
       goStep("password");
       return;
     }
-    const found = validatePasswordStep(password, confirm, terms, privacy);
-    const first = PASSWORD_STEP_ORDER.find((key) => found[key]);
-    if (first) {
-      fail(first, found[first]!);
-      return;
+    if (step === "password") {
+      const found = validatePasswordStep(password, confirm, terms, privacy);
+      const first = PASSWORD_STEP_ORDER.find((key) => found[key]);
+      if (first) {
+        fail(first, found[first]!);
+        return;
+      }
+      // The teacher path collects the application the admin will review;
+      // the student path submits the account right here.
+      if (role === "teacher") {
+        goStep("application");
+        return;
+      }
+    }
+    if (step === "application") {
+      const found = validateApplication({ headline, expertise, qualifications, note });
+      const first = APPLICATION_ORDER.find((key) => found[key]);
+      if (first) {
+        fail(first, found[first]!);
+        return;
+      }
     }
     setBusy("submitting");
     setAlert("");
     try {
-      await register({ name: name.trim(), email: email.trim(), password, termsAccepted: true });
+      await register({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+        termsAccepted: true,
+        role,
+        ...(phone.trim() ? { phone: phone.trim() } : {}),
+        ...(country.trim() ? { country: country.trim() } : {}),
+        ...(language.trim() ? { preferredLanguage: language.trim() } : {}),
+        ...(role === "teacher"
+          ? {
+              application: {
+                headline: headline.trim(),
+                expertise: expertise.trim(),
+                qualifications: qualifications.trim(),
+                ...(note.trim() ? { note: note.trim() } : {}),
+              },
+            }
+          : {}),
+      });
     } catch (error) {
       setBusy("idle");
       if (error instanceof ApiError) {
@@ -377,6 +514,21 @@ export function useAuthStage({ initialMode, next: nextPath }: StageOptions) {
         if (fields.name) return fail("name", fields.name);
         if (fields.email) return fail("email", fields.email);
         if (fields.password) return fail("password", fields.password);
+        if (fields.phone) return fail("phone", fields.phone);
+        if (fields.country) return fail("country", fields.country);
+        if (fields.preferredLanguage || fields.language)
+          return fail("language", fields.preferredLanguage ?? fields.language!);
+        // The server refused the teaching file: land the applicant on the
+        // application step with the exact field that needs strengthening.
+        const appField = (["headline", "expertise", "qualifications", "note"] as const).find(
+          (key) => fields[key] || fields[`application.${key}`]
+        );
+        if (appField || fields.application) {
+          if (step !== "application") goStep("application");
+          if (appField) fail(appField, fields[appField] ?? fields[`application.${appField}`]!);
+          else setAlert(fields.application!);
+          return;
+        }
         setAlert(error.message || "Could not create the account.");
         return;
       }
@@ -397,7 +549,30 @@ export function useAuthStage({ initialMode, next: nextPath }: StageOptions) {
       // hand off to the login page with its confirmation notice.
       router.replace("/login?registered=1");
     }
-  }, [busy, step, name, email, password, confirm, terms, privacy, register, login, fail, goStep, finish, router]);
+  }, [
+    busy,
+    step,
+    role,
+    name,
+    email,
+    password,
+    confirm,
+    terms,
+    privacy,
+    phone,
+    country,
+    language,
+    headline,
+    expertise,
+    qualifications,
+    note,
+    register,
+    login,
+    fail,
+    goStep,
+    finish,
+    router,
+  ]);
 
   /** Enter in any field, or the primary button. */
   const next = useCallback(() => {
@@ -410,7 +585,22 @@ export function useAuthStage({ initialMode, next: nextPath }: StageOptions) {
     rootRef,
     mode,
     step,
-    values: { name, email, password, confirm, loginEmail, loginPassword },
+    role,
+    values: {
+      name,
+      email,
+      password,
+      confirm,
+      loginEmail,
+      loginPassword,
+      phone,
+      country,
+      language,
+      headline,
+      expertise,
+      qualifications,
+      note,
+    },
     consent: { terms, privacy },
     showPassword,
     errors,
@@ -424,6 +614,7 @@ export function useAuthStage({ initialMode, next: nextPath }: StageOptions) {
     setValue,
     setFocus,
     setConsent,
+    setRole,
     fail,
     goStep,
     toggle,
