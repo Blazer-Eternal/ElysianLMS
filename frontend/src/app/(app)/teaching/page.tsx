@@ -8,7 +8,7 @@ import { PageContainer, PageHeader } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { EmptyState, ErrorState, FormAlert, Skeleton } from "@/components/ui/primitives";
-import { Thumb } from "@/components/ui/thumb";
+import { CourseCover } from "@/features/catalog/course-cover";
 import { useToast } from "@/components/providers/toast-provider";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useTeacherDashboard } from "@/features/dashboards/queries";
@@ -182,12 +182,7 @@ export default function TeachingPage() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <Thumb
-                        title={course.title}
-                        url={null}
-                        size="lg"
-                        className="rounded-none bg-transparent"
-                      />
+                      <CourseCover />
                     )}
                   </div>
                   <div className="flex flex-1 flex-col gap-2 p-4">

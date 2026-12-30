@@ -1058,6 +1058,172 @@
     align-items: center;
   }
 
+  /* ---- signup additions: plate, role picker, disclosure, grid, areas --------------- */
+
+  /* the editorial plate: one backdrop under every panel state */
+  .su-plate {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* step panels stack with the form's own rhythm */
+  [data-step] {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* role picker: two intents, no admin door */
+  .su-role {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .su-role__opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    background: var(--surface);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+  .su-role__opt:hover {
+    border-color: color-mix(in srgb, var(--pine) 55%, var(--line-2));
+  }
+  .su-role__opt:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .su-role__opt[data-on] {
+    border-color: var(--pine);
+    background: color-mix(in srgb, var(--pine) 10%, var(--surface));
+    box-shadow: inset 0 0 0 1px var(--pine);
+  }
+  .su-role__icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    border-radius: 8px;
+    background: var(--surface-muted);
+    color: var(--ink-muted);
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+  .su-role__opt[data-on] .su-role__icon {
+    background: var(--pine);
+    color: var(--paper);
+  }
+  .su-role__text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .su-role__text strong {
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--ink);
+  }
+  .su-role__text small {
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* optional-details disclosure */
+  .su-disclosure {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+  }
+  .su-disclosure__tag {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    border: 1px solid var(--line);
+    color: var(--ink-muted);
+  }
+
+  /* optional fields: two up, language across */
+  .su-form__fields--grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
+  }
+  .su-form__wide {
+    grid-column: 1 / -1;
+  }
+
+  /* textarea field: mono label above, the box takes the focus line */
+  .su-field--area {
+    padding-top: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .su-field__static {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .su-field__optional {
+    color: var(--ink-3);
+  }
+  .su-textarea {
+    width: 100%;
+    min-height: 74px;
+    resize: vertical;
+    padding: 10px 12px;
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    background: var(--field);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+  .su-textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .su-field--area[data-error] .su-textarea {
+    border-color: var(--bad);
+    box-shadow: 0 0 0 1px var(--bad);
+  }
+
+  /* the applicant cover reads as ink, not amber: a file under review */
+  .su-card__cover--review {
+    background: var(--ink);
+  }
+
   .su-icon-btn {
     display: grid;
     place-items: center;

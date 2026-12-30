@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
@@ -177,7 +177,11 @@ function LoginForm({
 /* ---- sign up form ------------------------------------------------------------------------------------ */
 
 function SignupForm({ flow, brand, inactive }: { flow: StageFlow; brand: boolean; inactive: boolean }) {
-  const { values, errors, alert, busy, focus, finale, mode, step, consent, showPassword, setAlert, setValue, setFocus, setConsent, next, toggle, toggleShowPassword } = flow;
+  const { values, errors, alert, busy, focus, finale, mode, step, role, consent, showPassword, setAlert, setValue, setFocus, setConsent, setRole, next, toggle, toggleShowPassword } = flow;
+  const [showOptional, setShowOptional] = useState(false);
+
+  const steps = stepsFor(role);
+  const stepIndex = Math.max(0, steps.indexOf(step));
 
   const field = {
     focused: (id: FieldId) => focus === id,
@@ -186,6 +190,13 @@ function SignupForm({ flow, brand, inactive }: { flow: StageFlow; brand: boolean
     onBlur: (id: FieldId) => setFocus((f) => (f === id ? null : f)),
     onChange: setValue,
     onSubmit: next,
+  };
+  const areaField = {
+    focused: (id: FieldId) => focus === id,
+    finale: finale !== null,
+    onFocus: setFocus,
+    onBlur: (id: FieldId) => setFocus((f) => (f === id ? null : f)),
+    onChange: setValue,
   };
 
   return (
@@ -210,14 +221,24 @@ function SignupForm({ flow, brand, inactive }: { flow: StageFlow; brand: boolean
       </div>
 
       <div data-rise className="su-stepper">
-        <Stepper index={STEPS.indexOf(step)} labels={STEP_LABELS} />
-        <p className="su-step-note">{step === "details" ? "Step 1 of 2" : "Last step"}</p>
+        <Stepper index={stepIndex} labels={steps.map((s) => STEP_LABELS[s])} />
+        <p className="su-step-note">
+          {stepIndex === steps.length - 1 ? "Last step" : `Step ${stepIndex + 1} of ${steps.length}`}
+        </p>
       </div>
 
       <div data-step="details" style={STEP_STYLES[0]}>
         <div data-rise className="su-form__head">
           <h1 className="su-form__title">Create your account</h1>
-          <p className="su-form__sub">Join the learners already studying on Elysian.</p>
+          <p className="su-form__sub">
+            {role === "teacher"
+              ? "Start with an application to our review team."
+              : "Join the learners already studying on Elysian."}
+          </p>
+        </div>
+
+        <div data-rise>
+          <RoleSegment role={role} onChange={setRole} />
         </div>
 
         <div data-rise className="su-form__fields">
@@ -225,8 +246,32 @@ function SignupForm({ flow, brand, inactive }: { flow: StageFlow; brand: boolean
           <Field id="email" label="Email" type="email" autoComplete="email" value={values.email} error={errors.email} {...field} focused={field.focused("email")} />
         </div>
 
+        <div data-rise>
+          <button
+            type="button"
+            className="su-link su-disclosure"
+            aria-expanded={showOptional}
+            onClick={() => setShowOptional((v) => !v)}
+          >
+            {showOptional ? "Hide optional details" : "Add phone, country & language"}
+            <span className="su-disclosure__tag">optional</span>
+          </button>
+        </div>
+
+        {showOptional ? (
+          <div className="su-form__fields su-form__fields--grid">
+            <Field id="phone" label="Phone" type="tel" autoComplete="tel" value={values.phone} error={errors.phone} {...field} focused={field.focused("phone")} />
+            <Field id="country" label="Country" autoComplete="country-name" value={values.country} error={errors.country} {...field} focused={field.focused("country")} />
+            <div className="su-form__wide">
+              <Field id="language" label="Preferred language" value={values.language} error={errors.language} {...field} focused={field.focused("language")} />
+            </div>
+          </div>
+        ) : null}
+
         <div data-rise className="su-note">
-          One minute, no card required. Free courses open instantly.
+          {role === "teacher"
+            ? "Teaching applications are reviewed by our team before the account can publish."
+            : "One minute, no card required. Free courses open instantly."}
         </div>
       </div>
 
@@ -297,8 +342,61 @@ function SignupForm({ flow, brand, inactive }: { flow: StageFlow; brand: boolean
         </div>
 
         <div data-rise className="su-note">
-          New accounts start as students. Instructors apply separately and are
-          approved by our team.
+          {role === "teacher"
+            ? "Next: your teaching application. The review team sees it the moment you submit."
+            : "Your account opens as a student. You can apply to teach any time from the Teach page."}
+        </div>
+      </div>
+
+      <div data-step="application" style={STEP_STYLES[2]}>
+        <div data-rise className="su-form__head">
+          <h1 className="su-form__title">Your teaching application</h1>
+          <p className="su-form__sub">
+            It goes to our review team the moment you submit. The account cannot
+            publish until they approve.
+          </p>
+        </div>
+
+        <div data-rise className="su-form__fields">
+          <Field
+            id="headline"
+            label="What will you teach?"
+            value={values.headline}
+            error={errors.headline}
+            {...field}
+            focused={field.focused("headline")}
+          />
+          <Field
+            id="expertise"
+            label="Areas of expertise"
+            value={values.expertise}
+            error={errors.expertise}
+            {...field}
+            focused={field.focused("expertise")}
+          />
+          <AreaField
+            id="qualifications"
+            label="Background & qualifications"
+            rows={3}
+            value={values.qualifications}
+            error={errors.qualifications}
+            {...areaField}
+            focused={areaField.focused("qualifications")}
+          />
+          <AreaField
+            id="note"
+            label="Note to the reviewer"
+            optional
+            rows={2}
+            value={values.note}
+            error={errors.note}
+            {...areaField}
+            focused={areaField.focused("note")}
+          />
+        </div>
+
+        <div data-rise className="su-note">
+          Your name, email and these answers are all the reviewers see.
         </div>
       </div>
 
@@ -314,7 +412,15 @@ function SignupForm({ flow, brand, inactive }: { flow: StageFlow; brand: boolean
       <div data-rise>
         <PrimaryButton
           type="submit"
-          label={step === "details" ? "Continue" : "Create account"}
+          label={
+            step === "details"
+              ? "Continue"
+              : step === "password" && role === "teacher"
+                ? "Continue"
+                : step === "application"
+                  ? "Submit application"
+                  : "Create account"
+          }
           busy={busy === "submitting"}
           done={busy === "done"}
         />

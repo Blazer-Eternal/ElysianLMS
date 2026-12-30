@@ -172,7 +172,7 @@ export function RecommendedPanel({ courses }: { courses: RecommendedCourse[] }) 
       <ul className="flex flex-col">
         {courses.slice(0, 4).map((course) => (
           <li key={course.id} className="rule-link -mt-px flex items-center gap-3 py-3 first:border-t-0 first:pt-3.5">
-            <Thumb url={course.thumbnailUrl} title={course.title} size="sm" />
+            <Thumb url={course.thumbnailUrl} title={course.title} category={course.category} size="sm" />
             <span className="min-w-0 flex-1">
               <Link href={`/courses/${course.id}`} className="link-underline block truncate text-sm font-medium text-ink">
                 {course.title}

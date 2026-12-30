@@ -237,6 +237,7 @@ export function StudentHome() {
             <Thumb
               url={resume.courseThumbnailUrl}
               title={resume.courseTitle}
+              category={null}
               size="lg"
               className="hidden md:flex"
             />
@@ -449,7 +450,7 @@ export function StudentHome() {
                     key={course.id}
                     className="flex flex-col gap-3 rounded-lg border border-line bg-surface-muted/50 p-4 sm:flex-row sm:items-center sm:gap-4"
                   >
-                    <Thumb url={course.thumbnailUrl} title={course.title} size="sm" />
+                    <Thumb url={course.thumbnailUrl} title={course.title} category={null} size="sm" />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                         <Link

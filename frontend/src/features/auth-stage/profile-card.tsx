@@ -63,23 +63,35 @@ function Stat({ label, value }: { label: string; value: string }) {
 export interface ProfileCardProps {
   name: string;
   email: string;
+  /** The role the card displays: a login finale shows the account's real
+   *  role; a signup shows the chosen intent. */
   role: string;
+  /** True while the signup intent is teaching: the card reads as an
+   *  application under review instead of a finished account. */
+  applicant?: boolean;
   finale: Finale;
   onOpen: () => void;
 }
 
-export function ProfileCard({ name, email, role, finale, onOpen }: ProfileCardProps) {
+export function ProfileCard({ name, email, role, applicant = false, finale, onOpen }: ProfileCardProps) {
   const typedName = name.trim();
   const initials = typedName ? initialsOf(typedName) : "";
   const shownEmail = email.trim();
   const joined = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  const tag = !finale ? "Preview" : finale === "signup" ? "New account" : cap(role);
+  const tag = !finale
+    ? "Preview"
+    : finale === "signup"
+      ? applicant
+        ? "Awaiting review"
+        : "New account"
+      : cap(role);
+  const status = finale ? (applicant ? "In review" : "Active") : applicant ? "In review" : "Draft";
 
   return (
     <div data-part="card-wrap" className="su-card-wrap">
       <div className="su-card">
         {/* cover: one warm field, the avatar popping on top of it */}
-        <div className="su-card__cover" aria-hidden>
+        <div className={"su-card__cover" + (applicant ? " su-card__cover--review" : "")} aria-hidden>
           <motion.div
             key={initials || "placeholder"}
             className="su-card__avatar"
@@ -107,7 +119,7 @@ export function ProfileCard({ name, email, role, finale, onOpen }: ProfileCardPr
 
           {/* role + verified mark */}
           <div className="su-card__line">
-            <span>{cap(role)} account</span>
+            <span>{applicant ? "Teacher applicant" : `${cap(role)} account`}</span>
             <AnimatePresence initial={false}>
               {finale && (
                 <motion.span
@@ -155,9 +167,9 @@ export function ProfileCard({ name, email, role, finale, onOpen }: ProfileCardPr
 
           {/* the numbers */}
           <div className="su-card__stats" role="list">
-            <Stat label="Role" value={cap(role)} />
+            <Stat label="Role" value={applicant ? "Teacher" : cap(role)} />
             <Stat label="Session" value="7 days" />
-            <Stat label="Status" value={finale ? "Active" : "Draft"} />
+            <Stat label="Status" value={status} />
           </div>
 
           <div className="su-card__foot">

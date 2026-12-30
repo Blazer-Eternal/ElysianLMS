@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Thumb } from "@/components/ui/thumb";
+import { CourseCover } from "@/features/catalog/course-cover";
 import { Icon } from "@/components/ui/icon";
 import { formatPrice } from "@/lib/utils";
 import type { Course } from "@/types/course";
@@ -23,7 +23,7 @@ export function CourseCard({ course }: { course: Course }) {
             className="h-full w-full object-cover"
           />
         ) : (
-          <Thumb title={course.title} url={null} size="lg" className="rounded-none bg-transparent" />
+          <CourseCover category={course.category?.name} />
         )}
         <span
           className={

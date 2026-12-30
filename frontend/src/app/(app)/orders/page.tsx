@@ -77,7 +77,7 @@ function OrderCard({ order }: { order: MyOrder }) {
   return (
     <Card>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-4 px-5 py-5 sm:px-6">
-        <Thumb url={order.course.thumbnailUrl} title={order.course.title} />
+        <Thumb url={order.course.thumbnailUrl} title={order.course.title} category={null} />
 
         <div className="min-w-0 flex-1 basis-56">
           <Link

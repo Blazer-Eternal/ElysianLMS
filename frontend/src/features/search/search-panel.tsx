@@ -152,6 +152,7 @@ export function SearchPanel() {
                         <Thumb
                           url={course.thumbnailUrl}
                           title={course.title}
+                          category={course.categoryName}
                           size="sm"
                           className="size-12"
                         />

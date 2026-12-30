@@ -251,7 +251,7 @@ export function TeacherDashboard() {
                       >
                         <td className="px-6 py-3.5">
                           <div className="flex items-center gap-3">
-                            <Thumb url={course.thumbnailUrl} title={course.title} size="sm" />
+                            <Thumb url={course.thumbnailUrl} title={course.title} category={null} size="sm" />
                             <div className="min-w-0">
                               <Link
                                 href={`/teaching/${course.id}`}

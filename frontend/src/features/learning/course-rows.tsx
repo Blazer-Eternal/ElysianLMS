@@ -21,7 +21,7 @@ export function CourseRows({ courses }: { courses: StudentCourseSummary[] }) {
             key={course.id}
             className="flex flex-wrap items-center gap-4 border-t border-line py-4 first:border-t-0"
           >
-            <Thumb url={course.thumbnailUrl} title={course.title} />
+            <Thumb url={course.thumbnailUrl} title={course.title} category={null} />
 
             <div className="min-w-0 flex-1 basis-52">
               <Link
